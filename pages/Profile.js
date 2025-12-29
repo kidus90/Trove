@@ -10,35 +10,10 @@ import {
   ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-const addButton = () => {
-return (
-  <TouchableOpacity style={styles.addButton}>
-      <Icon name="plus" size={28} color="white" />
-    </TouchableOpacity>
-  );
-};
 
 const listings = [
   {
     id: '1',
-    title: 'The Midnight Library',
-    author: 'Matt Haig',
-    status: 'Available',
-    image: require('../assets/paradox.jpg'),
-    action: 'Edit Listing',
-    actionType: 'edit',
-  },
-  {
-    id: '3',
-    title: 'The Midnight Library',
-    author: 'Matt Haig',
-    status: 'Available',
-    image: require('../assets/paradox.jpg'),
-    action: 'Edit Listing',
-    actionType: 'edit',
-  },
-  {
-    id: '4',
     title: 'The Midnight Library',
     author: 'Matt Haig',
     status: 'Available',
@@ -56,12 +31,13 @@ const listings = [
     actionType: 'view',
   },
 ];
-const user={
+
+const user = {
   name: 'Alex Green',
   school: 'Northwestern University',
   rating: 4.8,
   profilePic: require('../assets/Profilepic.webp'),
-}
+};
 
 const My_Profile = () => {
   const [activeTab, setActiveTab] = useState('My Listings');
@@ -73,9 +49,7 @@ const My_Profile = () => {
         <Text style={styles.bookTitle}>{item.title}</Text>
         <Text style={styles.bookAuthor}>{item.author}</Text>
         <TouchableOpacity style={styles.editButton}>
-          <Text style={styles.editButtonText}>
-            {item.action}
-          </Text>
+          <Text style={styles.editButtonText}>{item.action}</Text>
         </TouchableOpacity>
       </View>
       <Image source={item.image} style={styles.bookCover} />
@@ -83,73 +57,74 @@ const My_Profile = () => {
   );
 
   return (
-    <View>
-    <ScrollView style={styles.container}>
-      {/* Top Bar */}
-      <View style={styles.topBar}>
-        <Text style={styles.topBarTitle}>My Profile</Text>
-      </View>
+    <View style={{ flex: 1 }}>
+      <ScrollView style={styles.container}>
+        {/* Top Bar */}
+        <View style={styles.topBar}>
+          <Text style={styles.topBarTitle}>My Profile</Text>
+        </View>
 
-      {/* Profile Header */}
-      <View style={styles.profileHeader}>
-        <Image source={user.profilePic} style={styles.profilePic} />
-        <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>{user.name}</Text>
-          <Text style={styles.profileSchool}>{user.school}</Text>
-          <View style={styles.ratingRow}>
-            <Icon name="star" size={16} color="#FFD700" />
-            <Text style={styles.ratingText}>{user.rating}</Text>
+        {/* Profile Header */}
+        <View style={styles.profileHeader}>
+          <Image source={user.profilePic} style={styles.profilePic} />
+          <View style={styles.profileInfo}>
+            <Text style={styles.profileName}>{user.name}</Text>
+            <Text style={styles.profileSchool}>{user.school}</Text>
+            <View style={styles.ratingRow}>
+              <Icon name="star" size={16} color="#FFD700" />
+              <Text style={styles.ratingText}>{user.rating}</Text>
+            </View>
           </View>
         </View>
-      </View>
 
-      {/* Stats Row */}
-      <View style={styles.statsRow}>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>12</Text>
-          <Text style={styles.statLabel}>Books Swapped</Text>
+        {/* Stats Row */}
+        <View style={styles.statsRow}>
+          <View style={styles.statBox}>
+            <Text style={styles.statValue}>12</Text>
+            <Text style={styles.statLabel}>Books Swapped</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statValue}>5</Text>
+            <Text style={styles.statLabel}>Active Listings</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statValue}>21</Text>
+            <Text style={styles.statLabel}>Saved Books</Text>
+          </View>
         </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>5</Text>
-          <Text style={styles.statLabel}>Active Listings</Text>
-        </View>
-        <View style={styles.statBox}>
-          <Text style={styles.statValue}>21</Text>
-          <Text style={styles.statLabel}>Saved Books</Text>
-        </View>
-      </View>
 
-      {/* Tabs */}
-      <View style={styles.tabRow}>
-        {['My Listings', 'Swap History', 'Preferences'].map((tab) => (
-          <TouchableOpacity key={tab} onPress={() => setActiveTab(tab)}>
-            <Text style={[styles.tabText, activeTab === tab && styles.activeTab]}>
-              {tab}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+        {/* Tabs */}
+        <View style={styles.tabRow}>
+          {['My Listings', 'Swap History', 'Preferences'].map((tab) => (
+            <TouchableOpacity key={tab} onPress={() => setActiveTab(tab)}>
+              <Text style={[styles.tabText, activeTab === tab && styles.activeTab]}>
+                {tab}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-      {/* Listings */}
-      {activeTab === 'My Listings' && (
-        <FlatList
-          data={listings}
-          keyExtractor={(item) => item.id}
-          renderItem={renderListing}
-          contentContainerStyle={styles.listingsContainer}
-          ListFooterComponent={
-            <>
-              <Text style={styles.noMoreText}>No more active listings</Text>
-              <Text style={styles.addPrompt}>Add a new book to start swapping</Text>
-            </>
-          }
-        />
-      )}
-    </ScrollView>
+        {/* Listings */}
+        {activeTab === 'My Listings' && (
+          <FlatList
+            data={listings}
+            keyExtractor={(item) => item.id}
+            renderItem={renderListing}
+            contentContainerStyle={styles.listingsContainer}
+            ListFooterComponent={
+              <>
+                <Text style={styles.noMoreText}>No more active listings</Text>
+                <Text style={styles.addPrompt}>Add a new book to start swapping</Text>
+              </>
+            }
+          />
+        )}
+      </ScrollView>
+
+      {/* Floating Add Button */}
       <TouchableOpacity style={styles.addButton}>
         <Icon name="plus" size={28} color="white" />
       </TouchableOpacity>
-
     </View>
   );
 };
@@ -190,14 +165,10 @@ const styles = StyleSheet.create({
     color: 'white',
     fontSize: 22,
     fontWeight: 'bold',
-    lineHeight: 27.5,
-    letterSpacing: -0.33,
   },
   profileSchool: {
-    fontFamily: 'inter',
     color: '#9CA3AF',
     fontSize: 16,
-    lineHeight: 24,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -248,7 +219,7 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   listingsContainer: {
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   listingCard: {
     flexDirection: 'row',
@@ -294,16 +265,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 7,
-
   },
   editButtonText: {
     color: '#2563EB',
     fontSize: 14,
-    fontWeight: '600',
-  },
-  viewButtonText: {
-    color: '#101622',
-    fontSize: 12,
     fontWeight: '600',
   },
   noMoreText: {
@@ -323,10 +288,9 @@ const styles = StyleSheet.create({
     right: 20,
     bottom: 20,
     backgroundColor: '#61AFEF',
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    alignSelf: 'center',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
