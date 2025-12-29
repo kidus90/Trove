@@ -16,6 +16,10 @@ const CARD_WIDTH = width * 0.9;
 const CARD_IMAGE_HEIGHT = CARD_WIDTH * 1.3;
 
 // --- Mock Data ---
+const currentUser = {
+  coins: 2450,
+};
+
 const bookData = {
   coverImage: require('../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg'),
   userProfilePic: require('../assets/babypic.png'),
@@ -30,6 +34,20 @@ const My_Swap = () => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
+
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Icon name="book-open-page-variant" size={24} color="#C4C4C4" />
+          <Text style={styles.headerTitle}>Trove</Text>
+        </View>
+        <View style={styles.headerRight}>
+          <View style={styles.coinContainer}>
+            <Icon name="currency-usd" size={18} color="#FFD700" />
+            <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
+          </View>
+        </View>
+      </View>
 
       {/* Main Content Card */}
       <View style={styles.card}>
@@ -82,11 +100,48 @@ const My_Swap = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A202C',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 20,
+    justifyContent: 'flex-start',
   },
+  // Header styles
+  header: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#E0E0E0',
+    marginLeft: 8,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  coinContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#333A4C',
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  coinText: {
+    color: '#FFD700',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 5,
+  },
+
+  // Main Content Card styles
   card: {
     backgroundColor: '#333A4C',
     borderRadius: 15,
@@ -97,6 +152,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 10,
+    marginTop: 10,
   },
   infoButton: {
     position: 'absolute',
@@ -150,16 +206,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   bookOverlayDetails: {
-    marginTop: 4,
+    marginTop: 5,
   },
   bookTitle: {
+    color: 'white',
     fontSize: 16,
     fontWeight: 'bold',
-    color: 'white',
   },
   bookAuthor: {
-    fontSize: 14,
     color: '#D0D0D0',
+    fontSize: 14,
   },
   conditionTag: {
     backgroundColor: '#61AFEF',
@@ -175,11 +231,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  // Action Buttons styles
   actionButtonsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    width: '70%',
-    marginTop: 30,
+    alignItems: 'center',
+    width: '70%', 
+    marginTop: 30,   
   },
   actionButton: {
     width: 50,
@@ -203,9 +261,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFD700',
   },
   actionButtonLarge: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 90,
+    height: 90,
+    borderRadius: 90,
   },
 });
 
