@@ -43,9 +43,9 @@ const My_Swap = () => {
         </View>
         <View style={styles.headerRight}>
           <View style={styles.coinContainer}>
-            <Icon name="currency-usd" size={18} color="#FFD700" />
-            <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
-          </View>
+                  <Icon name="currency-usd" size={18} color="#FFD700" />
+                  <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
+            </View>
         </View>
       </View>
 
