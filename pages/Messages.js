@@ -231,6 +231,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,
+    maxWidth: 250,
   },
   outgoingMessageWrapper: {
     flexDirection: 'row',
@@ -244,6 +245,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 5,
     paddingVertical: 10,
     paddingHorizontal: 15,
+    maxWidth: 250,
   },
   messageText: { color: 'white', fontSize: 15 },
 
