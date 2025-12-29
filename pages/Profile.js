@@ -15,6 +15,25 @@ const listings = [
   {
     id: '1',
     title: 'The Midnight Library',
+    author: 'Matt Haig',
+    status: 'Available',
+    image: require('../assets/paradox.jpg'),
+    action: 'Edit Listing',
+    actionType: 'edit',
+  },
+  {
+    id: '3',
+    title: 'The Midnight Library',
+    author: 'Matt Haig',
+    status: 'Available',
+    image: require('../assets/paradox.jpg'),
+    action: 'Edit Listing',
+    actionType: 'edit',
+  },
+  {
+    id: '4',
+    title: 'The Midnight Library',
+    author: 'Matt Haig',
     status: 'Available',
     image: require('../assets/paradox.jpg'),
     action: 'Edit Listing',
@@ -23,36 +42,36 @@ const listings = [
   {
     id: '2',
     title: 'Klara and the Sun',
+    author: 'Kazuo Ishiguro',
     status: 'Pending Swap',
     image: require('../assets/a_million_to_one.jpg'),
     action: 'View Details',
     actionType: 'view',
   },
 ];
+const user={
+  name: 'Alex Green',
+  school: 'Northwestern University',
+  rating: 4.8,
+  profilePic: require('../assets/Profilepic.webp'),
+}
 
 const My_Profile = () => {
   const [activeTab, setActiveTab] = useState('My Listings');
 
   const renderListing = ({ item }) => (
     <View style={styles.listingCard}>
-      <Image source={item.image} style={styles.bookCover} />
       <View style={styles.listingInfo}>
-        <Text style={styles.bookTitle}>{item.title}</Text>
         <Text style={styles.bookStatus}>{item.status}</Text>
-        <TouchableOpacity
-          style={item.actionType === 'edit' ? styles.editButton : styles.viewButton}
-        >
-          <Text
-            style={
-              item.actionType === 'edit'
-                ? styles.editButtonText
-                : styles.viewButtonText
-            }
-          >
+        <Text style={styles.bookTitle}>{item.title}</Text>
+        <Text style={styles.bookAuthor}>{item.author}</Text>
+        <TouchableOpacity style={styles.editButton}>
+          <Text style={styles.editButtonText}>
             {item.action}
           </Text>
         </TouchableOpacity>
       </View>
+      <Image source={item.image} style={styles.bookCover} />
     </View>
   );
 
@@ -65,13 +84,13 @@ const My_Profile = () => {
 
       {/* Profile Header */}
       <View style={styles.profileHeader}>
-        <Image source={require('../assets/Profilepic.webp')} style={styles.profilePic} />
+        <Image source={user.profilePic} style={styles.profilePic} />
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>Alex Green</Text>
-          <Text style={styles.profileSchool}>Northwestern University</Text>
+          <Text style={styles.profileName}>{user.name}</Text>
+          <Text style={styles.profileSchool}>{user.school}</Text>
           <View style={styles.ratingRow}>
             <Icon name="star" size={16} color="#FFD700" />
-            <Text style={styles.ratingText}>4.8</Text>
+            <Text style={styles.ratingText}>{user.rating}</Text>
           </View>
         </View>
       </View>
@@ -133,7 +152,7 @@ const styles = StyleSheet.create({
   },
   topBar: {
     width: '100%',
-    paddingVertical: 12,
+    paddingVertical: 7,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -149,23 +168,26 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   profilePic: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderColor: '#61AFEF',
-    borderWidth: 2,
+    width: 100,
+    height: 100,
+    borderRadius: 75,
   },
   profileInfo: {
-    marginLeft: 15,
+    marginLeft: 20,
+    gap: 4,
   },
   profileName: {
     color: 'white',
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: 'bold',
+    lineHeight: 27.5,
+    letterSpacing: -0.33,
   },
   profileSchool: {
-    color: '#C4C4C4',
-    fontSize: 14,
+    fontFamily: 'inter',
+    color: '#9CA3AF',
+    fontSize: 16,
+    lineHeight: 24,
   },
   ratingRow: {
     flexDirection: 'row',
@@ -220,16 +242,17 @@ const styles = StyleSheet.create({
   },
   listingCard: {
     flexDirection: 'row',
-    backgroundColor: '#1A202C',
+    backgroundColor: '#1F2937',
     borderRadius: 12,
-    padding: 10,
+    padding: 18,
+    height: 180,
     marginBottom: 15,
     alignItems: 'center',
   },
   bookCover: {
-    width: 60,
-    height: 90,
-    borderRadius: 6,
+    width: 109,
+    height: 164,
+    borderRadius: 10,
   },
   listingInfo: {
     marginLeft: 12,
@@ -240,29 +263,33 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  bookAuthor: {
+    color: '#9CA3AF',
+    fontSize: 14,
+    marginBottom: 8,
+  },
   bookStatus: {
-    color: '#FFD700',
-    fontSize: 13,
+    height: 25,
+    color: '#2563EB',
+    fontSize: 14,
+    lineHeight: 21,
     marginVertical: 4,
   },
   editButton: {
-    backgroundColor: '#61AFEF',
-    borderRadius: 6,
-    paddingVertical: 4,
+    backgroundColor: '#2564eb63',
+    borderRadius: 10,
+    width: 106,
+    paddingVertical: 6,
     paddingHorizontal: 10,
-    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 7,
+    
   },
   editButtonText: {
-    color: 'white',
-    fontSize: 12,
+    color: '#2563EB',
+    fontSize: 14,
     fontWeight: '600',
-  },
-  viewButton: {
-    backgroundColor: '#FFD700',
-    borderRadius: 6,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    alignSelf: 'flex-start',
   },
   viewButtonText: {
     color: '#101622',
@@ -282,6 +309,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   addButton: {
+    position: 'absolute',
+    right: 20,
+    bottom: 20,
     backgroundColor: '#61AFEF',
     width: 50,
     height: 50,
