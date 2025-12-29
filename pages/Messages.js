@@ -13,6 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Coin from '../components/Coin.js';
 
 // --- Mock Data ---
 const currentUser = {
@@ -69,9 +70,8 @@ const Messages = () => {
           </View>
         </View>
         <View style={styles.headerRight}>
-          <View style={styles.coinContainer}>
-            <Icon name="currency-usd" size={18} color="#FFD700" />
-            <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
+          <View style={styles.headerRight}>
+            <Coin />
           </View>
         </View>
       </View>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
 
   // Messages
   messagesContainer: { flex: 1, paddingHorizontal: 10, paddingVertical: 10 },
-  messagesContentContainer: { justifyContent: 'flex-end', flexGrow: 1 },
+  messagesContentContainer: { flexGrow: 1 },
   messageProfilePic: {
     width: 30,
     height: 30,
