@@ -10,6 +10,13 @@ import {
   ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+const addButton = () => {
+return (
+  <TouchableOpacity style={styles.addButton}>
+      <Icon name="plus" size={28} color="white" />
+    </TouchableOpacity>
+  );
+};
 
 const listings = [
   {
@@ -76,6 +83,7 @@ const My_Profile = () => {
   );
 
   return (
+    <View>
     <ScrollView style={styles.container}>
       {/* Top Bar */}
       <View style={styles.topBar}>
@@ -133,14 +141,16 @@ const My_Profile = () => {
             <>
               <Text style={styles.noMoreText}>No more active listings</Text>
               <Text style={styles.addPrompt}>Add a new book to start swapping</Text>
-              <TouchableOpacity style={styles.addButton}>
-                <Icon name="plus" size={28} color="white" />
-              </TouchableOpacity>
             </>
           }
         />
       )}
     </ScrollView>
+      <TouchableOpacity style={styles.addButton}>
+        <Icon name="plus" size={28} color="white" />
+      </TouchableOpacity>
+
+    </View>
   );
 };
 
@@ -284,7 +294,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 7,
-    
+
   },
   editButtonText: {
     color: '#2563EB',
