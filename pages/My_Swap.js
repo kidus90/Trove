@@ -38,7 +38,12 @@ const My_Swap = () => {
           <Icon name="book-open-page-variant" size={24} color="#C4C4C4" />
           <Text style={styles.headerTitle}>Trove</Text>
         </View>
-        <Coin />
+        <View style={styles.headerRight}>
+          <View style={styles.coinContainer}>
+                  <Icon name="currency-usd" size={18} color="#FFD700" />
+                  <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
+            </View>
+        </View>
       </View>
 
       {/* Card */}
