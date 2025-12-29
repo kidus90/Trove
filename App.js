@@ -8,6 +8,7 @@ import My_Books from "./pages/My_Books";
 import My_Swap from "./pages/My_Swap";
 import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
+import Exchange from "./pages/Exchange";
 
 const Tab = createBottomTabNavigator();
 
