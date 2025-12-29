@@ -3,7 +3,7 @@ import Coin from '../components/Coin';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
 const colors = {
   bg: '#FFFFFF',
-  textPrimary: '#0F172A',   
+  textPrimary: '#ffffffff',   
   textSecondary: '#475569', 
   accent: '#2563EB',
   accentLight: '#EFF6FF',   
@@ -222,6 +222,14 @@ function FilterIcon({ size = 20, color = '#000' }) {
   return (
     <View style={{ width: size, height: size }}>
       <Text style={{ color, fontSize: size }}>⛛</Text>
+    </View>
+  );
+}
+
+function BookIcon({ size = 20, color = '#000' }) {
+  return (
+    <View style={{ width: size, height: size }}>
+      <Text style={{ color, fontSize: size }}>📘</Text>
     </View>
   );
 }
