@@ -1,4 +1,5 @@
-import React from 'react';
+import React from "react";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,32 +9,28 @@ import {
   TouchableOpacity,
   StatusBar,
   Dimensions,
-} from 'react-native';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+} from "react-native";
+import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import Coin from "../components/Coin.js";
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = width * 0.9;
-const CARD_IMAGE_HEIGHT = CARD_WIDTH * 1.3;
-
-// --- Mock Data ---
-const currentUser = {
-  coins: 2450,
-};
+const CARD_WIDTH = 334; // Updated background width
+const CARD_IMAGE_WIDTH = 261;
+const CARD_IMAGE_HEIGHT = 401;
 
 const bookData = {
-  coverImage: require('../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg'),
-  userProfilePic: require('../assets/babypic.png'),
-  userName: 'Janesmith',
-  distance: '2 mi away',
-  title: 'The Midnight Library',
-  author: 'Matt Haig',
-  condition: 'Like new',
+  coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
+  userProfilePic: require("../assets/babypic.png"),
+  userName: "Janesmith",
+  distance: "2 mi away",
+  title: "The Midnight Library",
+  author: "Matt Haig",
+  condition: "Like New",
 };
 
 const My_Swap = () => {
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
+      <StatusBar barStyle="light-content" backgroundColor="#101622" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -41,33 +38,36 @@ const My_Swap = () => {
           <Icon name="book-open-page-variant" size={24} color="#C4C4C4" />
           <Text style={styles.headerTitle}>Trove</Text>
         </View>
-        <View style={styles.headerRight}>
-          <View style={styles.coinContainer}>
-            <Icon name="currency-usd" size={18} color="#FFD700" />
-            <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
-          </View>
-        </View>
+        <Coin />
       </View>
 
-      {/* Main Content Card */}
+      {/* Card */}
       <View style={styles.card}>
         <TouchableOpacity style={styles.infoButton}>
           <Icon name="information-outline" size={20} color="#C4C4C4" />
         </TouchableOpacity>
+        <LinearGradient
+          colors={["#FFFFFFCF", "#FFFFFF00"]}
+          style={styles.gradientOverlay}
+        />
 
-        {/* Single Cover Image */}
-        <Image source={bookData.coverImage} style={styles.cardImage} />
+        {/* White Glow Wrapper */}
+        <View style={styles.imageWrapper}>
+          <Image source={bookData.coverImage} style={styles.cardImage} resizeMode="cover" />
+        </View>
 
-        {/* Overlay: User + Book Info */}
+        {/* Overlay */}
         <View style={styles.userInfoOverlay}>
           <View style={styles.userRow}>
-            <Image source={bookData.userProfilePic} style={styles.userProfilePic} />
+            <Image
+              source={bookData.userProfilePic}
+              style={styles.userProfilePic}
+            />
             <View style={styles.userInfoText}>
               <Text style={styles.userName}>{bookData.userName}</Text>
               <Text style={styles.userDistance}>• {bookData.distance}</Text>
             </View>
           </View>
-
           <View style={styles.bookOverlayDetails}>
             <Text style={styles.bookTitle}>{bookData.title}</Text>
             <Text style={styles.bookAuthor}>{bookData.author}</Text>
@@ -85,10 +85,18 @@ const My_Swap = () => {
         <TouchableOpacity style={[styles.actionButton, styles.actionButtonRed]}>
           <Icon name="close" size={24} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, styles.actionButtonBlue, styles.actionButtonLarge]}>
+        <TouchableOpacity
+          style={[
+            styles.actionButton,
+            styles.actionButtonBlue,
+            styles.actionButtonLarge,
+          ]}
+        >
           <Icon name="heart-outline" size={32} color="white" />
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.actionButton, styles.actionButtonYellow]}>
+        <TouchableOpacity
+          style={[styles.actionButton, styles.actionButtonYellow]}
+        >
           <Icon name="star-outline" size={24} color="white" />
         </TouchableOpacity>
       </View>
@@ -96,174 +104,171 @@ const My_Swap = () => {
   );
 };
 
-// --- Stylesheet ---
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+    backgroundColor: "#101622",
+    alignItems: "center",
   },
-  // Header styles
   header: {
-    width: '100%',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingBottom: 8,
+    paddingTop: 18,
     paddingHorizontal: 15,
-    paddingVertical: 10,
   },
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   headerTitle: {
     fontSize: 22,
-    fontWeight: 'bold',
-    color: '#E0E0E0',
+    fontWeight: "bold",
+    color: "#E0E0E0",
     marginLeft: 8,
   },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  coinContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#333A4C',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  coinText: {
-    color: '#FFD700',
-    fontSize: 16,
-    fontWeight: '600',
-    marginLeft: 5,
-  },
-
-  // Main Content Card styles
   card: {
-    backgroundColor: '#333A4C',
+    backgroundColor: "#333A4C",
     borderRadius: 15,
     width: CARD_WIDTH,
-    overflow: 'hidden',
-    shadowColor: '#000',
+    height: 493,
+    overflow: "visible",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
     elevation: 10,
-    marginTop: 10,
+    marginTop: 15,
+    alignItems: "center",
+    paddingVertical: 10,
   },
   infoButton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     right: 10,
-    zIndex: 1,
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    zIndex: 2,
+    backgroundColor: "rgba(0,0,0,0.4)",
     borderRadius: 15,
     padding: 5,
   },
+  imageWrapper: {
+    backgroundColor: "#fff",
+    borderRadius: 15,
+    shadowColor: "#fff",
+    shadowOffset: { width: 0, height: 0 },
+    alignItems: "center",
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    marginTop: 30,
+    elevation: 8,
+  },
+  gradientOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: CARD_IMAGE_HEIGHT + 50, // adjust as needed
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+  },
   cardImage: {
-    width: '100%',
+    width: CARD_IMAGE_WIDTH,
     height: CARD_IMAGE_HEIGHT,
-    resizeMode: 'cover',
     borderRadius: 15,
   },
   userInfoOverlay: {
-    position: 'absolute',
-    bottom: CARD_IMAGE_HEIGHT * 0.05,
-    left: 15,
-    right: 15,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    position: "absolute",
+    bottom: 8,
+    left: 8,
+    right: 20,
     borderRadius: 12,
     padding: 12,
   },
   userRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
+    flexDirection: "row",
+    alignItems: "center",
   },
   userProfilePic: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderColor: 'white',
+    width: 50,
+    height: 50,
+    borderRadius: 99,
+    borderColor: "white",
     borderWidth: 1,
     marginRight: 8,
   },
   userInfoText: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
+    flexDirection: "row",
+    alignItems: "baseline",
   },
   userName: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: "white",
+    fontWeight: "bold",
     fontSize: 14,
     marginRight: 4,
   },
   userDistance: {
-    color: '#D0D0D0',
+    color: "#D0D0D0",
     fontSize: 12,
   },
   bookOverlayDetails: {
     marginTop: 5,
   },
   bookTitle: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
+    color: "white",
+    fontSize: 24,
+    fontWeight: "bold",
   },
   bookAuthor: {
-    color: '#D0D0D0',
+    color: "#D0D0D0",
     fontSize: 14,
   },
   conditionTag: {
-    backgroundColor: '#61AFEF',
+    backgroundColor: "#27406B",
     borderRadius: 20,
     paddingHorizontal: 15,
     paddingVertical: 8,
     marginTop: 20,
-    alignSelf: 'flex-start',
-    marginLeft: width * 0.05,
+    marginLeft: -240,
+    border: "2px solid #1F72CD",
   },
   conditionText: {
-    color: 'white',
+    color: "#1B64B4",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
-  // Action Buttons styles
   actionButtonsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    width: '70%', 
-    marginTop: 30,   
+    flexDirection: "row",
+    gap: 30,
+    alignItems: "center",
+    marginTop: 30,
   },
   actionButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
+    width: 61,
+    height: 61,
+    borderRadius: 99,
+    justifyContent: "center",
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.2,
     shadowRadius: 5,
     elevation: 5,
   },
   actionButtonRed: {
-    backgroundColor: '#FF5C5C',
+    backgroundColor: "#FF5C5C",
   },
   actionButtonBlue: {
-    backgroundColor: '#61AFEF',
+    backgroundColor: "#61AFEF",
   },
   actionButtonYellow: {
-    backgroundColor: '#FFD700',
+    backgroundColor: "#FFD700",
   },
   actionButtonLarge: {
     width: 90,
     height: 90,
-    borderRadius: 90,
+    borderRadius: 45,
   },
 });
 
