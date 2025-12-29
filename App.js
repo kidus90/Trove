@@ -1,40 +1,78 @@
-import React, { useState, useEffect } from 'react';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
-import Navbar from './components/Navbar.js';
-import Explore from './pages/Explore.js';
-import My_Books from './pages/My_Books.js';
-import My_Swap from './pages/My_Swap.js';
-import Messages from './pages/Messages.js';
-import Profile from './pages/Profile.js';
+import React from "react";
+import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import { NavigationContainer } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+
+import Explore from "./pages/Explore";
+import My_Books from "./pages/My_Books";
+import My_Swap from "./pages/My_Swap";
+import Messages from "./pages/Messages";
+import Profile from "./pages/Profile";
+
+const Tab = createBottomTabNavigator();
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('My Swap');
-  useEffect(() => {
-    console.log(activeTab);
-  }, [activeTab]);
-
   return (
-    <View style={styles.container}>
-      <View style={styles.pageContainer}>
-        {activeTab === 'Explore' && <Explore />}
-        {activeTab === 'My Books' && <My_Books />}
-        {activeTab === 'My Swap' && <My_Swap />}
-        {activeTab === 'Messages' && <Messages />}
-        {activeTab === 'Profile' && <Profile />}
-      </View>
-      <Navbar setPage={setActiveTab} />
-    </View>
+    <NavigationContainer>
+      <Tab.Navigator
+        initialRouteName="My Swap"
+        screenOptions={{
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: "#101622EE",
+            borderTopColor: "#101622EE",
+            height: 65,
+          },
+          tabBarActiveTintColor: "#61AFEF",
+          tabBarInactiveTintColor: "#C4C4C4",
+        }}
+      >
+        <Tab.Screen
+          name="Explore"
+          component={Explore}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon name="compass-outline" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="My Books"
+          component={My_Books}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon name="book-outline" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="My Swap"
+          component={My_Swap}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon name="swap-horizontal" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Messages"
+          component={Messages}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon name="message-outline" color={color} size={size} />
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="Profile"
+          component={Profile}
+          options={{
+            tabBarIcon: ({ color, size }) => (
+              <Icon name="account-outline" color={color} size={size} />
+            ),
+          }}
+        />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#101622',
-    justifyContent: 'space-between',
-  },
-  pageContainer: {
-    flex: 1,
-  },
-});

@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   navbarContainer: {
     flexDirection: 'row',
     height: 80.67,
-    backgroundColor: '#1F2937CC',
+    backgroundColor: '#101622EE',
     justifyContent: 'space-around',
     alignItems: 'center',
     elevation: 5,
