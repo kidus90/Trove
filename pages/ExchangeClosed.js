@@ -19,7 +19,7 @@ const swappedBook = {
   titlePrimary: 'batman vengeance of bane one shot cover chuck dixon',
   titleSecondary: 'Early Transcendentals',
   coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"), 
-  swappedDate: 'Oct 24',
+  swappedDate: 'Oct 25',
 };
 
 const otherUser = {
