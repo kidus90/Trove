@@ -10,6 +10,7 @@ import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import Exchange from "./pages/Exchange";
 import SwapSuccess from "./pages/SwapSuccess";
+import ExchangeClosed from "./pages/ExchangeClosed";
 
 const Tab = createBottomTabNavigator();
 
