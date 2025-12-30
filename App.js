@@ -14,6 +14,8 @@ import SwapSuccess from "./pages/SwapSuccess";
 import ExchangeClosed from "./pages/ExchangeClosed";
 import AddBook from "./pages/AddBook";
 import Account from "./pages/Account";
+import LoginScreen from "./pages/Login";
+import SignUp from "./pages/Signup";
 
 
 const Tab = createBottomTabNavigator();
@@ -86,7 +88,7 @@ function TabNavigator() {
 export default function App() {
   return (
   <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Login">
         
         {/* Tabs are the main entry */}
         <Stack.Screen name="MainTabs" component={TabNavigator} />
@@ -96,6 +98,9 @@ export default function App() {
         <Stack.Screen name="SwapSuccess" component={SwapSuccess} />
         <Stack.Screen name="ExchangeClosed" component={ExchangeClosed} />
         <Stack.Screen name="AddBook" component={AddBook} options={{ headerShown: true, title: "Add Book" }} />
+        <Stack.Screen name="Account" component={Account} options={{ headerShown: true, title: "Account Settings" }} />
+        <Stack.Screen name="Login" component={LoginScreen}/>
+        <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
       </Stack.Navigator>
     </NavigationContainer>
 );
