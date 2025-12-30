@@ -55,7 +55,7 @@ export default function LoginScreen() {
       </TouchableOpacity>
 
       {/* Login Button */}
-      <TouchableOpacity style={styles.loginButton}>
+      <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('MainTabs', { screen: 'My Swap' })}>
         <Text style={styles.loginText}>Log In</Text>
       </TouchableOpacity>
 
