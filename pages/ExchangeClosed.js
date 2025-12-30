@@ -18,16 +18,13 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 const swappedBook = {
   titlePrimary: 'batman vengeance of bane one shot cover chuck dixon',
   titleSecondary: 'Early Transcendentals',
-  coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"), // Placeholder for "The Berlin Girl" (image in screenshot vs text)
-  // Assuming the text 'Calculus: Early Transcendentals' is the actual book swapped
-  // and the image is just a generic placeholder for the card visual.
-  // I will use the image from the screenshot and the text from the screenshot for book title.
+  coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"), 
   swappedDate: 'Oct 24',
 };
 
 const otherUser = {
   name: 'Alex',
-  profilePicPlaceholder: require("../assets/babypic.png"), // Placeholder for Alex's circle
+  profilePicPlaceholder: require("../assets/babypic.png"), 
 };
 
 // --- Main Exchange Closed Screen Component ---
