@@ -1,6 +1,7 @@
 import React from "react";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import Explore from "./pages/Explore";
@@ -11,12 +12,14 @@ import Profile from "./pages/Profile";
 import Exchange from "./pages/Exchange";
 import SwapSuccess from "./pages/SwapSuccess";
 import ExchangeClosed from "./pages/ExchangeClosed";
+import AddBook from "./pages/AddBook";
+
 
 const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
 
-export default function App() {
+function TabNavigator() {
   return (
-    <NavigationContainer>
       <Tab.Navigator
         initialRouteName="My Swap"
         screenOptions={{
@@ -76,6 +79,23 @@ export default function App() {
           }}
         />
       </Tab.Navigator>
-    </NavigationContainer>
   );
+}
+
+export default function App() {
+  return (
+  <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        
+        {/* Tabs are the main entry */}
+        <Stack.Screen name="MainTabs" component={TabNavigator} />
+
+        {/* Extra stack screens */}
+        <Stack.Screen name="Exchange" component={Exchange} />
+        <Stack.Screen name="SwapSuccess" component={SwapSuccess} />
+        <Stack.Screen name="ExchangeClosed" component={ExchangeClosed} />
+        <Stack.Screen name="AddBook" component={AddBook} options={{ headerShown: true, title: "Add Book" }} />
+      </Stack.Navigator>
+    </NavigationContainer>
+);
 }
