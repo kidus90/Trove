@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 
 const listings = [
   {
@@ -40,6 +41,7 @@ const user = {
 };
 
 const My_Profile = () => {
+  const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('My Listings');
 
   const renderListing = ({ item }) => (
@@ -122,7 +124,7 @@ const My_Profile = () => {
       </ScrollView>
 
       {/* Floating Add Button */}
-      <TouchableOpacity style={styles.addButton}>
+      <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate('AddBook')}>
         <Icon name="plus" size={28} color="white" />
       </TouchableOpacity>
     </View>
