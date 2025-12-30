@@ -8,8 +8,10 @@ import {
   Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useNavigation } from '@react-navigation/native';
 
 export default function LoginScreen() {
+  const navigation = useNavigation();
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
@@ -69,7 +71,7 @@ export default function LoginScreen() {
       {/* Sign Up Prompt */}
       <Text style={styles.signup}>
         Don't have an account? 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
             <Text style={styles.signupLink}> Sign Up</Text>
         </TouchableOpacity>
       </Text>
