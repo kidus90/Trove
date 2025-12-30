@@ -13,6 +13,7 @@ import Exchange from "./pages/Exchange";
 import SwapSuccess from "./pages/SwapSuccess";
 import ExchangeClosed from "./pages/ExchangeClosed";
 import AddBook from "./pages/AddBook";
+import Account from "./pages/Account";
 
 
 const Tab = createBottomTabNavigator();
