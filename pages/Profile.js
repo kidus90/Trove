@@ -63,7 +63,11 @@ const My_Profile = () => {
       <ScrollView style={styles.container}>
         {/* Top Bar */}
         <View style={styles.topBar}>
+          <View style={{width: '40%'}}/>
           <Text style={styles.topBarTitle}>My Profile</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
+            <Icon name="account-cog" size={35} color="white" style={{width: '17.5%'}} />
+          </TouchableOpacity>
         </View>
 
         {/* Profile Header */}
@@ -139,12 +143,14 @@ const styles = StyleSheet.create({
   },
   topBar: {
     width: '100%',
+    flexDirection: 'row',
     paddingVertical: 7,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     marginBottom: 10,
   },
   topBarTitle: {
+    width: '85%',
     color: '#E0E0E0',
     fontSize: 20,
     fontWeight: 'bold',
