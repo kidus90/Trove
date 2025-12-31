@@ -30,13 +30,6 @@ export default function SignUpScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity>
-          <Icon name="arrow-left" size={24} color="#e6eefc" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Sign Up</Text>
-        <View style={{ width: 24 }} />
-      </View>
 
       <View style={styles.hero}>
         <View style={styles.avatar}>
