@@ -89,7 +89,14 @@ function TabNavigator() {
 export default function App() {
   return (
   <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerShown: false }} initialRouteName="Login">
+      <Stack.Navigator 
+        screenOptions={{ 
+          headerShown: false,
+          headerStyle: {
+            backgroundColor: '#101622',
+          },
+          headerTintColor: '#fff'}}
+        initialRouteName="Login">
         
         {/* Tabs are the main entry */}
         <Stack.Screen name="MainTabs" component={TabNavigator} />
