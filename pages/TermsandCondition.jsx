@@ -36,8 +36,6 @@ const TermsAndConditionsScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor={styles.safeArea.backgroundColor} />
 
       <View style={styles.container}>
-        {/* Header Section */}
-        
 
         {/* Main Instruction Title */}
         <Text style={styles.mainInstructionTitle}>
@@ -74,8 +72,6 @@ const TermsAndConditionsScreen = () => {
             <View style={styles.termsSection}>
               <Text style={styles.sectionTitle}>3. Safe Exchange Practices</Text>
               <Text style={styles.sectionText}>
-                {/* The actual content for this section is not visible in the image,
-                    so placeholder text is used. */}
                 Specific guidelines regarding safe exchange practices, communication, and dispute
                 resolution are detailed here to ensure a smooth and secure experience for all users.
               </Text>
@@ -107,10 +103,8 @@ const TermsAndConditionsScreen = () => {
           <TouchableOpacity
             style={[styles.buttonBase, styles.acceptButton, !isAgreed && styles.acceptButtonDisabled]}
             onPress={handleAcceptContinue}
-            disabled={!isAgreed} // Disable if not agreed
           >
             <Text style={styles.acceptButtonText}>Accept & Continue</Text>
-            {/* Using a simple text arrow; consider an icon library for better visuals */}
             <Text style={styles.acceptButtonArrow}>→</Text>
           </TouchableOpacity>
         </View>
@@ -122,11 +116,11 @@ const TermsAndConditionsScreen = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0A0A1F', // Dark background color from image
+    backgroundColor: '#0A0A1F', 
   },
   container: {
     flex: 1,
-    paddingHorizontal: 20, // General horizontal padding for content
+    paddingHorizontal: 20, 
   },
   // Header Styles
   header: {
@@ -137,7 +131,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   headerIconContainer: {
-    paddingRight: 15, // Space between arrow and title
+    paddingRight: 15,
   },
   headerArrow: {
 fontSize: 24,
@@ -148,9 +142,9 @@ fontSize: 24,
     fontSize: 18,
     fontWeight: 'bold',
     color: '#FFFFFF',
-    flex: 1, // Allows title to take available space
+    flex: 1, 
     textAlign: 'center',
-    marginLeft: -40, // Adjust to visually center the title despite the arrow
+    marginLeft: -40, 
   },
   paginationDots: {
     flexDirection: 'row',
@@ -163,29 +157,29 @@ fontSize: 24,
     marginHorizontal: 3,
   },
   inactiveDot: {
-    backgroundColor: '#3A3A5E', // A darker blue/purple for inactive dots
+    backgroundColor: '#3A3A5E',
   },
   activeDot: {
-    backgroundColor: '#3498DB', // A bright blue for the active dot
-    width: 24, // Wider active dot as seen in the image
+    backgroundColor: '#3498DB',
+    width: 24,
   },
-  // Main Instruction Title Styles
+
   mainInstructionTitle: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#FFFFFF',
     marginBottom: 25,
-    lineHeight: 32, // Adjust for readability
+    lineHeight: 32,
   },
-  // Scrollable Content Styles
+
   contentScrollView: {
-    flex: 1, // Allows it to take available space
+    flex: 1, 
   },
   contentScrollViewContent: {
-    paddingBottom: 20, // Space at the bottom of the scroll view
+    paddingBottom: 20,
   },
   termsCard: {
-    backgroundColor: '#1E1E3F', // Slightly lighter dark background for the card
+    backgroundColor: '#1E1E3F', 
     borderRadius: 12,
     padding: 20,
     marginBottom: 20,
@@ -201,7 +195,7 @@ fontSize: 24,
   },
   sectionText: {
     fontSize: 14,
-    color: '#CCCCCC', // Light gray for body text
+    color: '#CCCCCC', 
     lineHeight: 22,
   },
   lastUpdatedText: {
@@ -213,26 +207,26 @@ fontSize: 24,
   // Agreement Checkbox Styles
   agreementWrapper: {
     flexDirection: 'row',
-    alignItems: 'flex-start', // Align checkbox and text top
+    alignItems: 'flex-start', 
     marginBottom: 25,
-    paddingHorizontal: 5, // Slight padding to match visual
+    paddingHorizontal: 5,
   },
   checkboxTouchTarget: {
-    paddingRight: 10, // Space between checkbox and text
-    paddingVertical: 2, // Make touch target easier
+    paddingRight: 10, 
+    paddingVertical: 2, 
   },
   checkbox: {
     width: 20,
     height: 20,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: '#3498DB', // Blue border for checkbox
+    borderColor: '#3498DB',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 2, // Adjust vertical alignment with text
+    marginTop: 2, 
   },
   checkboxChecked: {
-    backgroundColor: '#3498DB', // Blue fill when checked
+    backgroundColor: '#3498DB', 
   },
   checkmark: {
     fontSize: 12,
@@ -242,11 +236,11 @@ fontSize: 24,
   agreementText: {
     fontSize: 14,
     color: '#CCCCCC',
-    flexShrink: 1, // Allows text to wrap
+    flexShrink: 1,
     lineHeight: 20,
   },
   linkText: {
-    color: '#3498DB', // Blue for clickable links
+    color: '#3498DB',
     fontWeight: 'bold',
   },
   // Button Styles
@@ -254,9 +248,9 @@ fontSize: 24,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 15,
-    borderTopWidth: StyleSheet.hairlineWidth, // Thin line above buttons
-    borderTopColor: '#3A3A5E', // Match inactive dot color for subtle separator
-    backgroundColor: '#0A0A1F', // Ensure buttons background matches container
+    borderTopWidth: StyleSheet.hairlineWidth, 
+    borderTopColor: '#3A3A5E', 
+    backgroundColor: '#0A0A1F', 
   },
   buttonBase: {
     flex: 1,
@@ -264,7 +258,7 @@ fontSize: 24,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    marginHorizontal: 8, // Space between buttons
+    marginHorizontal: 8,
     flexDirection: 'row',
   },
   declineButton: {
@@ -278,20 +272,20 @@ fontSize: 24,
     fontWeight: 'bold',
   },
   acceptButton: {
-    backgroundColor: '#3498DB', // Primary blue for accept button
+    backgroundColor: '#3498DB', 
   },
   acceptButtonDisabled: {
-    backgroundColor: '#206BA8', // Darker blue when disabled
-    opacity: 0.7, // Visual cue for disabled
+    backgroundColor: '#206BA8', 
+    opacity: 0.7, 
   },
   acceptButtonText: {
     fontSize: 16,
     color: '#FFFFFF',
     fontWeight: 'bold',
-    marginRight: 8, // Space between text and arrow
+    marginRight: 8, 
   },
   acceptButtonArrow: {
-    fontSize: 18, // Slightly smaller arrow for button
+    fontSize: 18,
     color: '#FFFFFF',
     fontWeight: 'bold',
   },
