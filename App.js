@@ -112,7 +112,7 @@ export default function App() {
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
         <Stack.Screen name="Settings" component={Setting} options={{ headerShown: true, title: "Settings" }} />
         <Stack.Screen name="MessagesDetail" component={Messages} />
-        <Stack.Screen name="Terms" component={TermsandCondition}/>
+        <Stack.Screen name="Terms" component={TermsandCondition} options={{ headerShown: true, title: "Terms and Condition" }}/>
       </Stack.Navigator>
     </NavigationContainer>
 );

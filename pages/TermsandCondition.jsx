@@ -37,18 +37,7 @@ const TermsAndConditionsScreen = () => {
 
       <View style={styles.container}>
         {/* Header Section */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={handleDecline} style={styles.headerIconContainer}>
-            {/* Using a simple text arrow; consider an icon library for better visuals */}
-            <Text style={styles.headerArrow}>←</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Terms & Conditions</Text>
-          <View style={styles.paginationDots}>
-            <View style={[styles.dot, styles.inactiveDot]} />
-            <View style={[styles.dot, styles.activeDot]} />
-            <View style={[styles.dot, styles.inactiveDot]} />
-          </View>
-        </View>
+        
 
         {/* Main Instruction Title */}
         <Text style={styles.mainInstructionTitle}>
