@@ -12,8 +12,9 @@ import { useNavigation } from "@react-navigation/native";
 export default function LoginScreen() {
 
   const user = [
-    { email: "kidusamare90@gmail.com", password: "0000" }, 
-    { email: "test@example.com", password: "1234" }
+    { email: "Heaven.addis@bitscollege.edu.et", password: "0000" },
+    { email: "kidus.amare@bitscollege.edu.et", password: "1111" }, 
+    { email: "dagim.adgolign@bitscollege.edu.et", password: "1234" }
   ];
 
   const navigation = useNavigation();
