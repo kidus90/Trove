@@ -8,6 +8,8 @@ import {
   ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
+import { useNavigation } from "@react-navigation/native";
+
 export default function SignUpScreen() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -15,6 +17,7 @@ export default function SignUpScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const Navigation=useNavigation();
 
   const handleSignUp = () => {
     if (!email.endsWith("@bitscollege.edu.et")) {
@@ -109,7 +112,7 @@ export default function SignUpScreen() {
       </Text>
 
       {/* Create Account Button */}
-      <TouchableOpacity style={styles.button} onPress={handleSignUp}>
+      <TouchableOpacity style={styles.button} onPress={()=>Navigation.navigate("Terms")}>
         <Text style={styles.buttonText}>Create Account</Text>
       </TouchableOpacity>
 

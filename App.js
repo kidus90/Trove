@@ -18,7 +18,7 @@ import LoginScreen from "./pages/Login";
 import SignUp from "./pages/Signup";
 import Setting from "./pages/Setting";
 import ChatList from "./pages/ChatList";
-
+import TermsandCondition from "./pages/TermsandCondition";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -112,6 +112,7 @@ export default function App() {
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
         <Stack.Screen name="Settings" component={Setting} options={{ headerShown: true, title: "Settings" }} />
         <Stack.Screen name="MessagesDetail" component={Messages} />
+        <Stack.Screen name="Terms" component={TermsandCondition} options={{ headerShown: true, title: "Terms and Condition" }}/>
       </Stack.Navigator>
     </NavigationContainer>
 );
