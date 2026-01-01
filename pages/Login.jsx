@@ -5,13 +5,29 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from "@react-navigation/native";
 
 export default function LoginScreen() {
+
+  const user = [
+    { email: "kidusamare90@gmail.com", password: "0000" }, 
+    { email: "test@example.com", password: "1234" }
+  ];
+
   const navigation = useNavigation();
+  const handleLogin = (email, password) => {
+    const currentUser = user.find(u => u.email === email && u.password === password);
+    if (currentUser) {
+      navigation.navigate("MainTabs", { screen: "My Swap" });
+    } else {
+      alert("Invalid email or password");
+    }
+  };
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   return (
@@ -28,6 +44,8 @@ export default function LoginScreen() {
         style={styles.input}
         placeholder="Email or Username"
         placeholderTextColor="#aaa"
+        value={email}
+        onChangeText={(text) => setEmail(text)}
       />
 
       {/* Password Input */}
@@ -37,10 +55,10 @@ export default function LoginScreen() {
           placeholder="Password"
           placeholderTextColor="#aaa"
           secureTextEntry={!passwordVisible}
+          value={password}
+          onChangeText={(text) => setPassword(text)}
         />
-        <TouchableOpacity
-          onPress={() => setPasswordVisible(!passwordVisible)}
-        >
+        <TouchableOpacity onPress={() => setPasswordVisible(!passwordVisible)}>
           <Ionicons
             name={passwordVisible ? "eye" : "eye-off"}
             size={24}
@@ -55,7 +73,10 @@ export default function LoginScreen() {
       </TouchableOpacity>
 
       {/* Login Button */}
-      <TouchableOpacity style={styles.loginButton} onPress={() => navigation.navigate('MainTabs', { screen: 'My Swap' })}>
+      <TouchableOpacity
+        style={styles.loginButton}
+        onPress={() => handleLogin(email, password)}
+      >
         <Text style={styles.loginText}>Log In</Text>
       </TouchableOpacity>
 
@@ -70,9 +91,9 @@ export default function LoginScreen() {
 
       {/* Sign Up Prompt */}
       <Text style={styles.signup}>
-        Don't have an account? 
-        <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
-            <Text style={styles.signupLink}> Sign Up</Text>
+        Don't have an account?
+        <TouchableOpacity onPress={() => navigation.navigate("SignUp")}>
+          <Text style={styles.signupLink}> Sign Up</Text>
         </TouchableOpacity>
       </Text>
     </View>
