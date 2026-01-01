@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -13,43 +13,41 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from '../components/Coin.js';
+import Coin from '../components/Coin';
 
-// --- Mock Data ---
-const currentUser = {
-  id: 'me',
-  profilePic: 'https://via.placeholder.com/40/61AFEF/FFFFFF?text=ME',
-  coins: 2450,
-};
+const Messages = ({ navigation, route }) => {
+  const { userName, userImg } = route.params || { 
+    userName: 'Sarah', 
+    userImg: 'https://i.pravatar.cc/150?u=sarah' 
+  };
 
-const otherUser = {
-  id: 'sarah',
-  name: 'Sarah',
-  status: 'Online',
-  profilePic: 'https://i.imgur.com/k2G8E6R.png',
-};
-
-const chatMessages = [
-  { id: 'msg1', type: 'system', text: 'You matched for "Dune" start a conversation.' },
-  { id: 'msg2', senderId: otherUser.id, type: 'incoming', text: 'Hey! Excited to swap "Dune". When are you free this week?' },
-  { id: 'msg3', senderId: currentUser.id, type: 'outgoing', text: 'Hi Sarah! I\'m free on Wednesday afternoon. Would that work for you?' },
-  { id: 'msg4', senderId: otherUser.id, type: 'incoming', text: 'Yes, that\'s perfect! Let\'s meet at the university library cafe around 2 PM?' },
-];
-
-const quickSuggestions = [
-  { id: 'sugg1', text: 'Sounds good!' },
-  { id: 'sugg2', text: 'Suggest another place' },
-  { id: 'sugg3', text: 'Suggest another time' },
-];
-
-// --- Main Chat Screen Component ---
-const Messages = () => {
   const [message, setMessage] = useState('');
+  const scrollViewRef = useRef();
 
-  const handleSendMessage = () => {
-    if (message.trim()) {
-      console.log('Sending message:', message);
+  const [chatMessages, setChatMessages] = useState([
+    { id: 'msg1', type: 'system', text: 'You matched for "Dune" start a conversation.' },
+    { id: 'msg2', sender: 'other', text: `Hey! Excited to swap "Dune". When are you free this week?` },
+    { id: 'msg3', sender: 'me', text: 'Hi! I\'m free on Wednesday afternoon. Would that work for you?' },
+  ]);
+
+  const quickSuggestions = [
+    { id: 'sugg1', text: 'Sounds good!' },
+    { id: 'sugg2', text: 'Suggest another place' },
+    { id: 'sugg3', text: 'Suggest another time' },
+  ];
+
+  const handleSendMessage = (textToSend) => {
+    const text = textToSend || message;
+    if (text.trim()) {
+      const newMessage = {
+        id: Date.now().toString(),
+        sender: 'me',
+        text: text,
+      };
+      setChatMessages([...chatMessages, newMessage]);
       setMessage('');
+      // Scroll to bottom after sending
+      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
     }
   };
 
@@ -57,48 +55,48 @@ const Messages = () => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
-      {/* Header */}
+      {/* --- HEADER --- */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity onPress={() => console.log('Go back')}>
-            <Icon name="arrow-left" size={24} color="#C4C4C4" style={{ marginRight: 10 }} />
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-left" size={26} color="#C4C4C4" style={{ marginRight: 10 }} />
           </TouchableOpacity>
-          <Image source={{ uri: otherUser.profilePic }} style={styles.headerProfilePic} />
+          <Image source={{ uri: userImg }} style={styles.headerProfilePic} />
           <View style={styles.headerUserInfo}>
-            <Text style={styles.headerUserName}>{otherUser.name}</Text>
-            <Text style={styles.headerUserStatus}>{otherUser.status}</Text>
+            <Text style={styles.headerUserName}>{userName}</Text>
+            <Text style={styles.headerUserStatus}>Online</Text>
           </View>
         </View>
-        <View style={styles.headerRight}>
-          <View style={styles.headerRight}>
-            <Coin />
-          </View>
-        </View>
+        
+        <Coin />
       </View>
 
-      {/* Chat + Suggestions + Input */}
-      <View style={styles.chatArea}>
+      {/* CHAT AREA */}
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+      >
         <ScrollView
+          ref={scrollViewRef}
           style={styles.messagesContainer}
-          contentContainerStyle={styles.messagesContentContainer}
-          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingBottom: 20 }}
+          onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
         >
           {chatMessages.map((msg) => (
             <View key={msg.id}>
-              {msg.type === 'system' && (
+              {msg.type === 'system' ? (
                 <View style={styles.systemMessageWrapper}>
                   <Text style={styles.systemMessageText}>{msg.text}</Text>
                 </View>
-              )}
-              {msg.type === 'incoming' && (
+              ) : msg.sender === 'other' ? (
                 <View style={styles.incomingMessageWrapper}>
-                  <Image source={{ uri: otherUser.profilePic }} style={styles.messageProfilePic} />
+                  <Image source={{ uri: userImg }} style={styles.messageProfilePic} />
                   <View style={styles.incomingMessageBubble}>
                     <Text style={styles.messageText}>{msg.text}</Text>
                   </View>
                 </View>
-              )}
-              {msg.type === 'outgoing' && (
+              ) : (
                 <View style={styles.outgoingMessageWrapper}>
                   <View style={styles.outgoingMessageBubble}>
                     <Text style={styles.messageText}>{msg.text}</Text>
@@ -109,187 +107,158 @@ const Messages = () => {
           ))}
         </ScrollView>
 
-        {/* Suggestions + Input grouped */}
-        <View>
-          <View style={styles.suggestionsContainer}>
+        {/* --- SUGGESTIONS --- */}
+        <View style={styles.suggestionsContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {quickSuggestions.map((sugg) => (
               <TouchableOpacity
                 key={sugg.id}
                 style={styles.suggestionButton}
-                onPress={() => console.log('Suggestion tapped:', sugg.text)}
+                onPress={() => handleSendMessage(sugg.text)}
               >
                 <Text style={styles.suggestionText}>{sugg.text}</Text>
               </TouchableOpacity>
             ))}
-          </View>
-
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            keyboardVerticalOffset={0}
-          >
-            <View style={styles.inputBar}>
-              <TouchableOpacity onPress={() => console.log('Add attachment')}>
-                <Icon name="plus-circle-outline" size={26} color="#C4C4C4" />
-              </TouchableOpacity>
-              <TextInput
-                style={styles.textInput}
-                placeholder="Type a message..."
-                placeholderTextColor="#888"
-                value={message}
-                onChangeText={setMessage}
-                multiline={true}
-              />
-              <TouchableOpacity style={styles.sendButton} onPress={handleSendMessage}>
-                <Icon name="send" size={20} color="white" />
-              </TouchableOpacity>
-            </View>
-          </KeyboardAvoidingView>
+          </ScrollView>
         </View>
-      </View>
+
+        {/* --- INPUT BAR --- */}
+        <View style={styles.inputBar}>
+          <TouchableOpacity style={styles.iconButton}>
+            <Icon name="plus-circle-outline" size={28} color="#94A3B8" />
+          </TouchableOpacity>
+          
+          <TextInput
+            style={styles.textInput}
+            placeholder="Type a message..."
+            placeholderTextColor="#64748B"
+            value={message}
+            onChangeText={setMessage}
+            multiline
+          />
+
+          <TouchableOpacity 
+            style={[styles.sendButton, !message.trim() && { opacity: 0.6 }]} 
+            onPress={() => handleSendMessage()}
+            disabled={!message.trim()}
+          >
+            <Icon name="send" size={20} color="white" />
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
 
-// --- Stylesheet ---
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A202C',
+    backgroundColor: '#111827', // Matching your ChatList background
   },
-
-  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 15,
-    paddingVertical: 10,
+    paddingVertical: 12,
     backgroundColor: '#1F2937',
-    borderBottomWidth: 0.5,
-    borderBottomColor: '#333A4C',
+    borderBottomWidth: 1,
+    borderBottomColor: '#374151',
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center' },
   headerProfilePic: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    borderColor: '#C4C4C4',
+    marginRight: 12,
     borderWidth: 1,
-    marginRight: 10,
+    borderColor: '#374151',
   },
-  headerUserInfo: { marginLeft: 5 },
-  headerUserName: { fontSize: 18, fontWeight: 'bold', color: '#E0E0E0' },
-  headerUserStatus: { fontSize: 13, color: '#4CAF50' },
-  headerRight: { flexDirection: 'row', alignItems: 'center' },
-  coinContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#333A4C',
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  coinText: { color: '#FFD700', fontSize: 16, fontWeight: '600', marginLeft: 5 },
+  headerUserInfo: { justifyContent: 'center' },
+  headerUserName: { fontSize: 16, fontWeight: '700', color: '#F3F4F6' },
+  headerUserStatus: { fontSize: 12, color: '#22C55E', fontWeight: '500' },
+  
+  coinText: { color: '#FFD700', marginLeft: 5, fontWeight: 'bold', fontSize: 14 },
 
-  // Layout for content area
-  chatArea: {
-    flex: 1,
-    justifyContent: 'space-between', // pushes suggestions+input to bottom
-  },
-
-  // Messages
-  messagesContainer: { flex: 1, paddingHorizontal: 10, paddingVertical: 10 },
-  messagesContentContainer: { flexGrow: 1 },
-  messageProfilePic: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    marginRight: 8,
-    borderColor: '#C4C4C4',
-    borderWidth: 0.5,
-  },
+  messagesContainer: { flex: 1, paddingHorizontal: 15, width: '100%' },
+  
   systemMessageWrapper: {
     alignSelf: 'center',
-    backgroundColor: '#3F4B66',
-    borderRadius: 15,
-    paddingVertical: 8,
+    backgroundColor: '#374151',
     paddingHorizontal: 15,
-    marginVertical: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginVertical: 15,
     maxWidth: '80%',
   },
-  systemMessageText: { color: '#D0D0D0', fontSize: 14, textAlign: 'center' },
+  systemMessageText: { color: '#9CA3AF', fontSize: 12 },
+
   incomingMessageWrapper: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    marginVertical: 5,
-    alignSelf: 'flex-start',
+    marginVertical: 4,
     maxWidth: '80%',
   },
+  messageProfilePic: { width: 28, height: 28, borderRadius: 14, marginRight: 8 },
   incomingMessageBubble: {
-    backgroundColor: '#333A4C',
-    borderRadius: 15,
-    borderTopLeftRadius: 5,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    maxWidth: 250,
+    backgroundColor: '#1F2937',
+    padding: 12,
+    borderRadius: 18,
+    borderBottomLeftRadius: 4,
+    maxWidth: '90%',
   },
   outgoingMessageWrapper: {
-    flexDirection: 'row',
     alignSelf: 'flex-end',
-    marginVertical: 5,
+    marginVertical: 4,
     maxWidth: '80%',
   },
   outgoingMessageBubble: {
-    backgroundColor: '#61AFEF',
-    borderRadius: 15,
-    borderTopRightRadius: 5,
-    paddingVertical: 10,
-    paddingHorizontal: 15,
-    maxWidth: 250,
+    backgroundColor: '#3B82F6', // Vibrant blue
+    padding: 12,
+    borderRadius: 18,
+    borderBottomRightRadius: 4,
   },
-  messageText: { color: 'white', fontSize: 15 },
+  messageText: { color: '#FFFFFF', fontSize: 15, lineHeight: 20 },
 
-  // Suggestions (no bottom margin to avoid gap)
   suggestionsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 10,
-    paddingBottom: 0, // keep tight to input bar
+    paddingVertical: 10,
+    paddingLeft: 10,
+    backgroundColor: '#111827',
   },
   suggestionButton: {
-    backgroundColor: '#333A4C',
-    borderRadius: 20,
+    backgroundColor: '#1F2937',
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    paddingHorizontal: 15,
-    marginLeft: 8,
-    marginTop: 8,
+    borderRadius: 20,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#374151',
   },
-  suggestionText: { color: '#D0D0D0', fontSize: 14 },
+  suggestionText: { color: '#D1D5DB', fontSize: 13 },
 
-  // Input Bar (flush against bottom)
   inputBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     backgroundColor: '#1F2937',
-    paddingHorizontal: 15,
-    paddingVertical: 8, // slightly reduced to sit tighter
-    borderTopWidth: 0.5,
-    borderTopColor: '#333A4C',
+    borderTopWidth: 1,
+    borderTopColor: '#374151',
   },
+  iconButton: { padding: 4 },
   textInput: {
     flex: 1,
-    backgroundColor: '#333A4C',
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    paddingVertical: Platform.OS === 'ios' ? 10 : 8,
+    backgroundColor: '#111827',
+    color: '#FFFFFF',
+    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     marginHorizontal: 10,
-    color: 'white',
-    fontSize: 16,
+    fontSize: 15,
     maxHeight: 100,
   },
   sendButton: {
-    backgroundColor: '#61AFEF',
+    backgroundColor: '#3B82F6',
     width: 40,
     height: 40,
     borderRadius: 20,

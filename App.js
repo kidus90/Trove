@@ -17,6 +17,7 @@ import Account from "./pages/Account";
 import LoginScreen from "./pages/Login";
 import SignUp from "./pages/Signup";
 import Setting from "./pages/Setting";
+import ChatList from "./pages/ChatList";
 
 
 const Tab = createBottomTabNavigator();
@@ -65,8 +66,8 @@ function TabNavigator() {
           }}
         />
         <Tab.Screen
-          name="Messages"
-          component={Messages}
+          name="ChatList"
+          component={ChatList}
           options={{
             tabBarIcon: ({ color, size }) => (
               <Icon name="message-outline" color={color} size={size} />
@@ -110,6 +111,7 @@ export default function App() {
         <Stack.Screen name="Login" component={LoginScreen}/>
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
         <Stack.Screen name="Settings" component={Setting} options={{ headerShown: true, title: "Settings" }} />
+        <Stack.Screen name="MessagesDetail" component={Messages} />
       </Stack.Navigator>
     </NavigationContainer>
 );
