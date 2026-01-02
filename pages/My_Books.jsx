@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Coin from '../components/Coin';
+import { useNavigation } from '@react-navigation/native';
 
 const pendingBooks = [
   {
@@ -33,6 +34,7 @@ const pendingBooks = [
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
+  const navigation = useNavigation();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -72,7 +74,7 @@ const My_Books = () => {
               <Text style={styles.authorText}>{item.author}</Text>
               <Text style={styles.partnerText}>With {item.partner}</Text>
                             
-              <TouchableOpacity style={styles.detailsButton}>
+              <TouchableOpacity style={styles.detailsButton} onPress={()=> navigation.navigate("Details")}>
                 <Text style={styles.detailsButtonText}>View Details</Text>
               </TouchableOpacity>
             </View>
