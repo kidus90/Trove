@@ -7,12 +7,13 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 export default function BookDetail() {
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft}>
+        <TouchableOpacity style={styles.headerLeft} onPress={() => useNavigation().goBack()}>
           <Text style={styles.icon}>{'←'}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Book Details</Text>
@@ -100,7 +101,7 @@ export default function BookDetail() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#07121a',
+    backgroundColor: '#fff',
   },
   header: {
     height: 64,
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   imageArea: {
-    height: 320,
+    height: 160,
     backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
