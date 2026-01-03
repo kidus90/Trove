@@ -10,6 +10,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 
 export default function BookDetail() {
+  const navigation=useNavigation();
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
