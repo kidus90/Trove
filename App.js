@@ -107,7 +107,7 @@ export default function App() {
         <Stack.Screen name="Exchange" component={Exchange} />
         <Stack.Screen name="SwapSuccess" component={SwapSuccess} />
         <Stack.Screen name="ExchangeClosed" component={ExchangeClosed} />
-        <Stack.Screen name="AddBook" component={AddBook} options={{ headerShown: true, title: "Add Book" }} />
+        <Stack.Screen name="AddBook" component={AddBook} />
         <Stack.Screen name="Account" component={Account} options={{ headerShown: true, title: "Account Settings" }} />
         <Stack.Screen name="Login" component={LoginScreen}/>
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
