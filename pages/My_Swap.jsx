@@ -43,17 +43,20 @@ const bookData = [
     title: "A Million to One",
     author: "Angelina anudo",
     condition: "Used",
-  }
+  },
 ];
 
 const My_Swap = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNextBook = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % bookData.length);
+    if (currentIndex < bookData.length) {
+      setCurrentIndex((prevIndex) => prevIndex + 1);
+    }
   };
 
-  const currentBook = bookData[currentIndex];
+  const hasBooksLeft = currentIndex < bookData.length;
+  const currentBook = hasBooksLeft ? bookData[currentIndex] : null;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -70,74 +73,80 @@ const My_Swap = () => {
         </View>
       </View>
 
-      {/* Card */}
-      <View style={styles.card}>
-        <TouchableOpacity style={styles.infoButton}>
-          <Icon name="information-outline" size={20} color="#C4C4C4" />
-        </TouchableOpacity>
-        <LinearGradient
-          colors={["#FFFFFFCF", "#FFFFFF00"]}
-          style={styles.gradientOverlay}
-        />
-
-        {/* White Glow Wrapper */}
-        <View style={styles.imageWrapper}>
-          <Image
-            source={currentBook.coverImage}
-            style={styles.cardImage}
-            resizeMode="cover"
-          />
-        </View>
-
-        {/* Overlay */}
-        <View style={styles.userInfoOverlay}>
-          <View style={styles.userRow}>
-            <Image
-              source={currentBook.userProfilePic}
-              style={styles.userProfilePic}
+      {hasBooksLeft ? (
+        <>
+          {/* Card */}
+          <View style={styles.card}>
+            <TouchableOpacity style={styles.infoButton}>
+              <Icon name="information-outline" size={20} color="#C4C4C4" />
+            </TouchableOpacity>
+            <LinearGradient
+              colors={["#FFFFFFCF", "#FFFFFF00"]}
+              style={styles.gradientOverlay}
             />
-            <View style={styles.userInfoText}>
-              <Text style={styles.userName}>{currentBook.userName}</Text>
-              <Text style={styles.userDistance}>• {currentBook.distance}</Text>
+
+            <View style={styles.imageWrapper}>
+              <Image
+                source={currentBook.coverImage}
+                style={styles.cardImage}
+                resizeMode="cover"
+              />
+            </View>
+
+            <View style={styles.userInfoOverlay}>
+              <View style={styles.userRow}>
+                <Image
+                  source={currentBook.userProfilePic}
+                  style={styles.userProfilePic}
+                />
+                <View style={styles.userInfoText}>
+                  <Text style={styles.userName}>{currentBook.userName}</Text>
+                  <Text style={styles.userDistance}>• {currentBook.distance}</Text>
+                </View>
+              </View>
+              <View style={styles.bookOverlayDetails}>
+                <Text style={styles.bookTitle}>{currentBook.title}</Text>
+                <Text style={styles.bookAuthor}>{currentBook.author}</Text>
+              </View>
             </View>
           </View>
-          <View style={styles.bookOverlayDetails}>
-            <Text style={styles.bookTitle}>{currentBook.title}</Text>
-            <Text style={styles.bookAuthor}>{currentBook.author}</Text>
+
+          <TouchableOpacity style={styles.conditionTag}>
+            <Text style={styles.conditionText}>{currentBook.condition}</Text>
+          </TouchableOpacity>
+
+          <View style={styles.actionButtonsContainer}>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.actionButtonRed]}
+              onPress={handleNextBook}
+            >
+              <Icon name="close" size={24} color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.actionButton,
+                styles.actionButtonBlue,
+                styles.actionButtonLarge,
+              ]}
+              onPress={handleNextBook}
+            >
+              <Icon name="heart-outline" size={32} color="white" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionButton, styles.actionButtonYellow]}
+              onPress={handleNextBook}
+            >
+              <Icon name="star-outline" size={24} color="white" />
+            </TouchableOpacity>
           </View>
+        </>
+      ) : (
+        <View style={styles.noBooksContainer}>
+          <Text style={styles.noBooksText}>
+            Sorry, there are currently no available books to swap.
+          </Text>
         </View>
-      </View>
-
-      {/* Condition Tag */}
-      <TouchableOpacity style={styles.conditionTag}>
-        <Text style={styles.conditionText}>{currentBook.condition}</Text>
-      </TouchableOpacity>
-
-      {/* Action Buttons */}
-      <View style={styles.actionButtonsContainer}>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.actionButtonRed]}
-          onPress={handleNextBook}
-        >
-          <Icon name="close" size={24} color="white" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.actionButton,
-            styles.actionButtonBlue,
-            styles.actionButtonLarge,
-          ]}
-          onPress={handleNextBook}
-        >
-          <Icon name="heart-outline" size={32} color="white" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionButton, styles.actionButtonYellow]}
-          onPress={handleNextBook}
-        >
-          <Icon name="star-outline" size={24} color="white" />
-        </TouchableOpacity>
-      </View>
+      )}
     </SafeAreaView>
   );
 };
@@ -308,6 +317,19 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
+  },
+  noBooksContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  noBooksText: {
+    color: "#E0E0E0",
+    fontSize: 18,
+    fontWeight: "600",
+    textAlign: "center",
+    marginTop: 50,
   },
 });
 
