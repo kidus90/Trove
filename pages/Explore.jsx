@@ -1,5 +1,4 @@
-import React from 'react';
-import Coin from '../components/Coin';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -7,119 +6,113 @@ import {
   TouchableOpacity,
   ScrollView,
   SafeAreaView,
+  StyleSheet,
+  Image,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
+// --- Theme Colors ---
 const colors = {
   bg: '#0B1220',
   textPrimary: '#E6EEF8',
   textSecondary: '#9AA4B2',
   accent: '#60A5FA',
-  accentDark: '#1E3A8A',
   chip: '#0F1724',
   card: '#0F1724',
-  shadow: 'rgba(2,6,23,0.6)',
 };
 
+// --- Mock Data ---
 const books = [
-  { title: 'The Midnight Library', author: 'Matt Haig', distance: '1.2 miles away' },
-  { title: 'Project Hail Mary', author: 'Andy Weir', distance: '2.5 miles away' },
-  { title: 'Dune', author: 'Frank Herbert', distance: '0.8 miles away' },
-  { title: 'Klara and the Sun', author: 'Kazuo Ishiguro', distance: '3.1 miles away' },
+  { id: 1, title: 'The Midnight Library', author: 'Matt Haig', distance: '1.2 miles away', desc: 'Between life and death there is a library, and within that library, the shelves go on forever.' },
+  { id: 2, title: 'Project Hail Mary', author: 'Andy Weir', distance: '2.5 miles away', desc: 'Ryland Grace is the sole survivor on a desperate, last-chance mission—and if he fails, humanity and the earth itself will perish.' },
+  { id: 3, title: 'Dune', author: 'Frank Herbert', distance: '0.8 miles away', desc: 'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family.' },
+  { id: 4, title: 'Klara and the Sun', author: 'Kazuo Ishiguro', distance: '3.1 miles away', desc: 'A magnificent new novel from the Nobel laureate Kazuo Ishiguro—offering an exciting new look at our changing world through the eyes of an unforgettable narrator.' },
 ];
 
-function Explore() {
+// --- Main Component ---
+export default function ExploreApp() {
+  const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [activeFilter, setActiveFilter] = useState('For You');
+  const [activeGenre, setActiveGenre] = useState('Sci-Fi');
+
+  // Navigate to Details
+  const openBook = (book) => {
+    setSelectedBook(book);
+    setCurrentScreen('details');
+  };
+
+  // Navigate back
+  const goBack = () => {
+    setCurrentScreen('explore');
+    setSelectedBook(null);
+  };
+
+  if (currentScreen === 'details' && selectedBook) {
+    return <DetailsScreen book={selectedBook} onBack={goBack} />;
+  }
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScrollView
-        contentContainerStyle={{ paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        
         {/* Header */}
-        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Icon name="book-outline" size={22} color={colors.textSecondary} style={{ marginRight: 10 }} />
-              <Text style={{ fontSize: 20, fontWeight: '700', color: colors.textPrimary }}>
-                Discover
-              </Text>
-            </View>
-
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Coin />
-            </View>
+        <View style={styles.header}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Icon name="book-open-variant" size={24} color={colors.accent} style={{ marginRight: 10 }} />
+            <Text style={styles.headerTitle}>Discover</Text>
           </View>
+          <Coin count={120} />
         </View>
 
         {/* Search bar */}
         <View style={{ paddingHorizontal: 20, marginTop: 18 }}>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: '#0E1720',
-              borderRadius: 999,
-              paddingHorizontal: 12,
-              paddingVertical: 10,
-            }}
-          >
-            <Icon name="magnify" size={18} color={colors.textSecondary} />
+          <View style={styles.searchContainer}>
+            <Icon name="magnify" size={20} color={colors.textSecondary} />
             <TextInput
-              placeholder="Search"
+              placeholder="Search books..."
               placeholderTextColor={colors.textSecondary}
-              style={{
-                marginLeft: 10,
-                flex: 1,
-                color: colors.textPrimary,
-                fontSize: 14,
-              }}
+              style={styles.searchInput}
             />
-            <Icon name="filter-variant" size={18} color={colors.textSecondary} />
+            <TouchableOpacity onPress={() => alert('Filter Open')}>
+              <Icon name="filter-variant" size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
           </View>
         </View>
 
         {/* Filters */}
         <View style={{ paddingHorizontal: 20, marginTop: 16, flexDirection: 'row' }}>
-          <Chip label="For You" selected />
-          <Chip label="Trending" />
-          <Chip label="Near You" />
+          {['For You', 'Trending', 'Near You'].map((item) => (
+            <Chip 
+              key={item} 
+              label={item} 
+              selected={activeFilter === item} 
+              onPress={() => setActiveFilter(item)} 
+            />
+          ))}
         </View>
 
         {/* Browse by Genre */}
         <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
-          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.textPrimary }}>
-            Browse by Genre
-          </Text>
+          <Text style={styles.sectionTitle}>Browse by Genre</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
-            <GenreChip label="Sci-Fi" selected />
-            <GenreChip label="Mystery" />
-            <GenreChip label="Biography" />
-            <GenreChip label="Fantasy" />
+            {['Sci-Fi', 'Mystery', 'Biography', 'Fantasy'].map((genre) => (
+              <GenreChip 
+                key={genre} 
+                label={genre} 
+                selected={activeGenre === genre} 
+                onPress={() => setActiveGenre(genre)}
+              />
+            ))}
           </View>
         </View>
 
-        {/* Recommended */}
+        {/* Recommended List */}
         <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
-          <Text style={{ fontSize: 16, fontWeight: '700', color: colors.textPrimary }}>
-            Recommended
-          </Text>
-
-          <View
-            style={{
-              marginTop: 12,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-            }}
-          >
-            {books.map((b, idx) => (
-              <BookGridCard key={`${b.title}-${idx}`} {...b} />
+          <Text style={styles.sectionTitle}>Recommended</Text>
+          <View style={styles.bookGrid}>
+            {books.map((book) => (
+              <BookGridCard key={book.id} book={book} onPress={() => openBook(book)} />
             ))}
           </View>
         </View>
@@ -128,97 +121,112 @@ function Explore() {
   );
 }
 
-/* Components */
+// --- Details Screen Component ---
+function DetailsScreen({ book, onBack }) {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View style={{ padding: 20 }}>
+        <TouchableOpacity onPress={onBack} style={styles.backButton}>
+          <Icon name="arrow-left" size={24} color={colors.textPrimary} />
+        </TouchableOpacity>
 
-function Chip({ label, selected = false }) {
+        <View style={styles.detailImagePlaceholder} />
+        
+        <Text style={styles.detailTitle}>{book.title}</Text>
+        <Text style={styles.detailAuthor}>{book.author}</Text>
+        
+        <View style={styles.distanceTag}>
+          <Icon name="map-marker-outline" size={14} color={colors.accent} />
+          <Text style={{ color: colors.accent, marginLeft: 4 }}>{book.distance}</Text>
+        </View>
+
+        <Text style={styles.detailDesc}>{book.desc}</Text>
+
+        <TouchableOpacity style={styles.mainButton} onPress={() => alert('Book Requested!')}>
+          <Text style={styles.mainButtonText}>Request to Borrow</Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+// --- Sub-Components ---
+
+function Coin({ count }) {
+  return (
+    <View style={styles.coinBadge}>
+      <Icon name="database" size={14} color="#FBBF24" />
+      <Text style={styles.coinText}>{count}</Text>
+    </View>
+  );
+}
+
+function Chip({ label, selected, onPress }) {
   return (
     <TouchableOpacity
+      onPress={onPress}
       activeOpacity={0.8}
-      style={{
-        backgroundColor: selected ? '#111827' : '#0E1720',
-        borderColor: selected ? colors.accent : 'transparent',
-        borderWidth: selected ? 1 : 0,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        borderRadius: 999,
-        marginRight: 8,
-      }}
+      style={[styles.chip, selected && styles.chipSelected]}
     >
-      <Text
-        style={{
-          fontSize: 13,
-          fontWeight: '600',
-          color: selected ? colors.accent : colors.textSecondary,
-        }}
-      >
-        {label}
-      </Text>
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-function GenreChip({ label, selected = false }) {
+function GenreChip({ label, selected, onPress }) {
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
-      style={{
-        backgroundColor: selected ? colors.accent : colors.chip,
-        paddingHorizontal: 14,
-        paddingVertical: 10,
-        borderRadius: 999,
-        marginRight: 8,
-        marginBottom: 8,
-      }}
+      onPress={onPress}
+      style={[styles.genreChip, selected && { backgroundColor: colors.accent }]}
     >
-      <Text
-        style={{
-          fontSize: 14,
-          fontWeight: '700',
-          color: selected ? '#FFF' : colors.textSecondary,
-        }}
-      >
-        {label}
-      </Text>
+      <Text style={[styles.genreText, selected && { color: '#FFF' }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
-function BookGridCard({ title, author, distance }) {
+function BookGridCard({ book, onPress }) {
   return (
-    <TouchableOpacity activeOpacity={0.95} style={{ width: '48%', marginBottom: 12 }}>
-      <View
-        style={{
-          backgroundColor: colors.card,
-          borderRadius: 12,
-          height: 275,
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-      >
-        {/* thumbnail area */}
-        <View style={{ flex: 1, backgroundColor: '#07111A' }} />
-
-        {/* bottom text area */}
-        <View style={{ padding: 10, borderTopWidth: 0, backgroundColor: 'transparent' }}>
-          <Text
-            style={{ color: colors.textPrimary, fontWeight: '700', fontSize: 14 }}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          <Text
-            style={{ color: colors.textSecondary, fontSize: 12, marginTop: 4 }}
-            numberOfLines={1}
-          >
-            {author}
-          </Text>
-          <Text style={{ color: colors.textSecondary, fontSize: 12, marginTop: 2 }}>
-            {distance}
-          </Text>
+    <TouchableOpacity activeOpacity={0.9} style={styles.bookCardWrapper} onPress={onPress}>
+      <View style={styles.bookCard}>
+        <View style={styles.bookThumbnail} />
+        <View style={{ padding: 10 }}>
+          <Text style={styles.cardTitle} numberOfLines={1}>{book.title}</Text>
+          <Text style={styles.cardAuthor} numberOfLines={1}>{book.author}</Text>
+          <Text style={styles.cardDistance}>{book.distance}</Text>
         </View>
       </View>
     </TouchableOpacity>
   );
 }
 
-export default Explore;
+// --- Styles ---
+const styles = StyleSheet.create({
+  header: { paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headerTitle: { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
+  coinBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
+  coinText: { color: '#FFF', marginLeft: 5, fontWeight: '700', fontSize: 14 },
+  searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0F172A', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 12 },
+  searchInput: { flex: 1, marginLeft: 10, color: colors.textPrimary, fontSize: 15 },
+  sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
+  chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, marginRight: 10, backgroundColor: '#0F172A' },
+  chipSelected: { borderColor: colors.accent, borderWidth: 1 },
+  chipText: { color: colors.textSecondary, fontWeight: '600' },
+  chipTextSelected: { color: colors.accent },
+  genreChip: { backgroundColor: colors.chip, paddingHorizontal: 15, paddingVertical: 10, borderRadius: 12, marginRight: 8, marginBottom: 8 },
+  genreText: { color: colors.textSecondary, fontWeight: '700' },
+  bookGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 15 },
+  bookCardWrapper: { width: '48%', marginBottom: 15 },
+  bookCard: { backgroundColor: colors.card, borderRadius: 15, overflow: 'hidden', elevation: 5 },
+  bookThumbnail: { height: 160, backgroundColor: '#1E293B' },
+  cardTitle: { color: colors.textPrimary, fontWeight: '700', fontSize: 14, marginTop: 5 },
+  cardAuthor: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
+  cardDistance: { color: colors.accent, fontSize: 10, marginTop: 4, fontWeight: '600' },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#1E293B', alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  detailImagePlaceholder: { width: '100%', height: 300, backgroundColor: '#1E293B', borderRadius: 20, marginBottom: 20 },
+  detailTitle: { fontSize: 26, fontWeight: '800', color: colors.textPrimary },
+  detailAuthor: { fontSize: 18, color: colors.textSecondary, marginTop: 5 },
+  distanceTag: { flexDirection: 'row', alignItems: 'center', marginTop: 10 },
+  detailDesc: { color: colors.textSecondary, marginTop: 20, lineHeight: 24, fontSize: 15 },
+  mainButton: { backgroundColor: colors.accent, padding: 18, borderRadius: 15, alignItems: 'center', marginTop: 30 },
+  mainButtonText: { color: '#FFF', fontWeight: '800', fontSize: 16 },
+});
