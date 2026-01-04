@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   SafeAreaView,
@@ -8,26 +8,53 @@ import {
   Image,
   TouchableOpacity,
   StatusBar,
-  Dimensions,
 } from "react-native";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import Coin from "../components/Coin.js";
 
-const CARD_WIDTH = 334; // Updated background width
+const CARD_WIDTH = 334;
 const CARD_IMAGE_WIDTH = 261;
 const CARD_IMAGE_HEIGHT = 401;
 
-const bookData = {
-  coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
-  userProfilePic: require("../assets/babypic.png"),
-  userName: "Janesmith",
-  distance: "2 mi away",
-  title: "The Midnight Library",
-  author: "Matt Haig",
-  condition: "Like New",
-};
+const bookData = [
+  {
+    coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
+    userProfilePic: require("../assets/babypic.png"),
+    userName: "Janesmith",
+    distance: "2 mi away",
+    title: "The Midnight Library",
+    author: "Matt Haig",
+    condition: "Like New",
+  },
+  {
+    coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
+    userProfilePic: require("../assets/babypic.png"),
+    userName: "banana",
+    distance: "1 mi away",
+    title: "The Midnight Library",
+    author: "Matt Haig",
+    condition: "Used",
+  },
+  {
+    coverImage: require("../assets/a_million_to_one.jpg"),
+    userProfilePic: require("../assets/babypic.png"),
+    userName: "banana",
+    distance: "1 mi away",
+    title: "A Million to One",
+    author: "Angelina anudo",
+    condition: "Used",
+  }
+];
 
 const My_Swap = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  const handleNextBook = () => {
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % bookData.length);
+  };
+
+  const currentBook = bookData[currentIndex];
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#101622" />
@@ -55,36 +82,43 @@ const My_Swap = () => {
 
         {/* White Glow Wrapper */}
         <View style={styles.imageWrapper}>
-          <Image source={bookData.coverImage} style={styles.cardImage} resizeMode="cover" />
+          <Image
+            source={currentBook.coverImage}
+            style={styles.cardImage}
+            resizeMode="cover"
+          />
         </View>
 
         {/* Overlay */}
         <View style={styles.userInfoOverlay}>
           <View style={styles.userRow}>
             <Image
-              source={bookData.userProfilePic}
+              source={currentBook.userProfilePic}
               style={styles.userProfilePic}
             />
             <View style={styles.userInfoText}>
-              <Text style={styles.userName}>{bookData.userName}</Text>
-              <Text style={styles.userDistance}>• {bookData.distance}</Text>
+              <Text style={styles.userName}>{currentBook.userName}</Text>
+              <Text style={styles.userDistance}>• {currentBook.distance}</Text>
             </View>
           </View>
           <View style={styles.bookOverlayDetails}>
-            <Text style={styles.bookTitle}>{bookData.title}</Text>
-            <Text style={styles.bookAuthor}>{bookData.author}</Text>
+            <Text style={styles.bookTitle}>{currentBook.title}</Text>
+            <Text style={styles.bookAuthor}>{currentBook.author}</Text>
           </View>
         </View>
       </View>
 
       {/* Condition Tag */}
       <TouchableOpacity style={styles.conditionTag}>
-        <Text style={styles.conditionText}>{bookData.condition}</Text>
+        <Text style={styles.conditionText}>{currentBook.condition}</Text>
       </TouchableOpacity>
 
       {/* Action Buttons */}
       <View style={styles.actionButtonsContainer}>
-        <TouchableOpacity style={[styles.actionButton, styles.actionButtonRed]}>
+        <TouchableOpacity
+          style={[styles.actionButton, styles.actionButtonRed]}
+          onPress={handleNextBook}
+        >
           <Icon name="close" size={24} color="white" />
         </TouchableOpacity>
         <TouchableOpacity
@@ -93,11 +127,13 @@ const My_Swap = () => {
             styles.actionButtonBlue,
             styles.actionButtonLarge,
           ]}
+          onPress={handleNextBook}
         >
           <Icon name="heart-outline" size={32} color="white" />
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.actionButton, styles.actionButtonYellow]}
+          onPress={handleNextBook}
         >
           <Icon name="star-outline" size={24} color="white" />
         </TouchableOpacity>
@@ -171,7 +207,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: CARD_IMAGE_HEIGHT + 50, // adjust as needed
+    height: CARD_IMAGE_HEIGHT + 50,
     borderTopLeftRadius: 15,
     borderTopRightRadius: 15,
   },
@@ -233,7 +269,8 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginTop: 20,
     marginLeft: -240,
-    border: "2px solid #1F72CD",
+    borderWidth: 2,
+    borderColor: "#1F72CD",
   },
   conditionText: {
     color: "#1B64B4",

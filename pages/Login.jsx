@@ -14,8 +14,8 @@ export default function LoginScreen() {
   const user = [
     { email: "Heaven.addis@bitscollege.edu.et", password: "0000" },
     { email: "kidus.amare@bitscollege.edu.et", password: "1111" }, 
-    { email: "dagim.adgolign@bitscollege.edu.et", password: "1234" }
-    { email: "dagim.adgolign@bitscollege.edu.et", password: "0000" }
+    { email: "dagim.adgolign@bitscollege.edu.et", password: "1234" },
+    { email: "admin", password: "0000" }
   ];
 
   const navigation = useNavigation();
