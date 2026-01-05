@@ -12,7 +12,6 @@ import Profile from "./pages/Profile";
 import Exchange from "./pages/Exchange";
 import SwapSuccess from "./pages/SwapSuccess";
 import ExchangeClosed from "./pages/ExchangeClosed";
-import AddBook from "./pages/AddBook";
 import Account from "./pages/Account";
 import LoginScreen from "./pages/Login";
 import SignUp from "./pages/Signup";
@@ -20,6 +19,7 @@ import Setting from "./pages/Setting";
 import ChatList from "./pages/ChatList";
 import TermsandCondition from "./pages/TermsandCondition";
 import BookDetail from "./pages/BookDetail"
+import AddBook from "./pages/AddBook";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -107,7 +107,7 @@ export default function App() {
         <Stack.Screen name="Exchange" component={Exchange} />
         <Stack.Screen name="SwapSuccess" component={SwapSuccess} />
         <Stack.Screen name="ExchangeClosed" component={ExchangeClosed} />
-        <Stack.Screen name="AddBook" component={AddBook} />
+        <Stack.Screen name="AddBook" component={AddBook} /> 
         <Stack.Screen name="Account" component={Account} options={{ headerShown: true, title: "Account Settings" }} />
         <Stack.Screen name="Login" component={LoginScreen}/>
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
@@ -115,6 +115,7 @@ export default function App() {
         <Stack.Screen name="MessagesDetail" component={Messages} />
         <Stack.Screen name="Terms" component={TermsandCondition} options={{ headerShown: true, title: "Terms and Condition" }}/>
         <Stack.Screen name="Details" component={BookDetail}/>
+        
       </Stack.Navigator>
     </NavigationContainer>
 );

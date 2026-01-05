@@ -7,331 +7,287 @@ import {
   TouchableOpacity,
   ScrollView,
   SafeAreaView,
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform,
   Dimensions,
 } from 'react-native';
-import { ArrowLeft, Camera, ChevronRight, Star, ThumbsUp, Gem } from 'lucide-react-native';
-import { useNavigation } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 
-const ListBookScreen = () => {
-  const navigation = useNavigation();
+const AddBook= () => {
   const [selectedGenre, setSelectedGenre] = useState('Fiction');
   const [selectedCondition, setSelectedCondition] = useState('Good');
 
   const genres = ['Fiction', 'Textbook', 'Sci-Fi', 'History', 'Fantasy'];
+  const conditions = [
+    { id: 'New', label: 'New', icon: '★' },
+    { id: 'Good', label: 'Good', icon: '👍' },
+    { id: 'Fair', label: 'Fair', icon: '💎' },
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* --- HEADER --- */}
+    // SafeAreaView ensures content doesn't go under the notch or home indicator
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" />
+      
+      {/* HEADER - Fixed at the top */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <ArrowLeft color="#fff" size={24} />
+        <TouchableOpacity style={styles.backButton}>
+          <Text style={styles.backArrow}>←</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>List Your Book</Text>
-        <View style={{ width: 24 }} /> {/* Spacer to center title */}
+        <View style={{ width: 24 }} /> 
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
-        
-        {/* --- ADD BOOK COVER --- */}
-        <TouchableOpacity style={styles.uploadMain}>
-          <View style={styles.cameraCircle}>
-            <Camera color="#3b82f6" size={28} />
+      {/* KEYBOARD AVOIDING VIEW - Prevents keyboard from covering inputs */}
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+      >
+        {/* SCROLLVIEW - This makes the whole form scrollable */}
+        <ScrollView 
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          
+          {/* 1. Add Book Cover Section */}
+          <TouchableOpacity style={styles.coverUploadBox}>
+            <View style={styles.iconCircle}>
+              <Text style={styles.cameraEmoji}>📷</Text>
+            </View>
+            <Text style={styles.uploadLinkText}>Add Book Cover</Text>
+            <Text style={styles.uploadSubText}>Tap here to upload a photo</Text>
+          </TouchableOpacity>
+
+          {/* 2. Text Inputs */}
+          <View style={styles.inputSection}>
+            <Text style={styles.label}>Book Title</Text>
+            <TextInput style={styles.textInputPill} placeholder="Book Title" placeholderTextColor="#4f5b70" />
           </View>
-          <Text style={styles.uploadTitle}>Add Book Cover</Text>
-          <Text style={styles.uploadSub}>Tap here to upload a photo</Text>
-        </TouchableOpacity>
 
-        {/* --- FORM FIELDS --- */}
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Book Title</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Author</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" />
-        </View>
-
-        {/* --- ROW FIELDS (EDITION & YEAR) --- */}
-        <View style={styles.row}>
-          <View style={[styles.inputGroup, { flex: 1, marginRight: 10 }]}>
-            <Text style={styles.label}>Edition</Text>
-            <TextInput style={styles.input} placeholderTextColor="#64748b" />
+          <View style={styles.inputSection}>
+            <Text style={styles.label}>Author</Text>
+            <TextInput style={styles.textInputPill} placeholder="Author" placeholderTextColor="#4f5b70" />
           </View>
-          <View style={[styles.inputGroup, { flex: 1, marginLeft: 10 }]}>
-            <Text style={styles.label}>Year</Text>
-            <TextInput style={styles.input} placeholderTextColor="#64748b" />
+
+          <View style={styles.rowBetween}>
+            <View style={{ width: '48%' }}>
+              <Text style={styles.label}>Edition</Text>
+              <TextInput style={styles.textInputPill} placeholder="Edition" placeholderTextColor="#4f5b70" />
+            </View>
+            <View style={{ width: '48%' }}>
+              <Text style={styles.label}>Year</Text>
+              <TextInput style={styles.textInputPill} placeholder="Year" keyboardType="numeric" placeholderTextColor="#4f5b70" />
+            </View>
           </View>
-        </View>
 
-        {/* --- GENRE SELECT --- */}
-        <Text style={styles.label}>Select Genre</Text>
-        <View style={styles.genreContainer}>
-          {genres.map((item) => (
-            <TouchableOpacity
-              key={item}
-              onPress={() => setSelectedGenre(item)}
-              style={[
-                styles.genreChip,
-                selectedGenre === item ? styles.genreActive : styles.genreInactive,
-              ]}>
-              <Text style={[
-                styles.genreText,
-                { color: selectedGenre === item ? '#fff' : '#1e293b' }
-              ]}>{item}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          {/* 3. Genre Selection */}
+          <Text style={styles.label}>Select Genre</Text>
+          <View style={styles.genreWrap}>
+            {genres.map((genre) => (
+              <TouchableOpacity
+                key={genre}
+                onPress={() => setSelectedGenre(genre)}
+                style={[
+                  styles.genreChip,
+                  selectedGenre === genre ? styles.chipBlue : styles.chipGrey
+                ]}
+              >
+                <Text style={[styles.genreText, selectedGenre === genre ? {color: '#fff'} : {color: '#333'}]}>
+                  {genre}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        {/* --- CONDITION SELECT --- */}
-        <Text style={styles.label}>Condition</Text>
-        <View style={styles.conditionRow}>
-          <ConditionCard 
-            label="New" 
-            icon={<Star size={20} color={selectedCondition === 'New' ? '#3b82f6' : '#64748b'} />} 
-            isActive={selectedCondition === 'New'} 
-            onPress={() => setSelectedCondition('New')} 
-          />
-          <ConditionCard 
-            label="Good" 
-            icon={<ThumbsUp size={20} color={selectedCondition === 'Good' ? '#3b82f6' : '#64748b'} />} 
-            isActive={selectedCondition === 'Good'} 
-            onPress={() => setSelectedCondition('Good')} 
-          />
-          <ConditionCard 
-            label="Fair" 
-            icon={<Gem size={20} color={selectedCondition === 'Fair' ? '#3b82f6' : '#64748b'} />} 
-            isActive={selectedCondition === 'Fair'} 
-            onPress={() => setSelectedCondition('Fair')} 
-          />
-        </View>
+          {/* 4. Condition Selection */}
+          <Text style={styles.label}>Condition</Text>
+          <View style={styles.conditionRow}>
+            {conditions.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                onPress={() => setSelectedCondition(item.id)}
+                style={[
+                  styles.condCard,
+                  selectedCondition === item.id ? styles.condCardActive : styles.condCardInactive
+                ]}
+              >
+                <View style={styles.selectionIndicator}>
+                   <View style={[styles.radioOuter, selectedCondition === item.id && styles.radioActive]}>
+                      {selectedCondition === item.id && <View style={styles.radioInner} />}
+                   </View>
+                </View>
+                <Text style={[styles.condEmoji, selectedCondition === item.id && {color: '#3491f5'}]}>{item.icon}</Text>
+                <Text style={styles.condText}>{item.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        {/* --- SECONDARY UPLOAD --- */}
-        <TouchableOpacity style={styles.uploadSmall}>
-          <Camera color="#3b82f6" size={20} />
-          <Text style={styles.uploadTitleSmall}>Add Book State</Text>
-          <Text style={styles.uploadSubSmall}>Tap here to upload a photo</Text>
-        </TouchableOpacity>
+          {/* 5. Add Book Stats */}
+          <TouchableOpacity style={styles.statsUploadBox}>
+            <View style={styles.smallIconCircle}>
+              <Text style={{fontSize: 16}}>📷</Text>
+            </View>
+            <View>
+              <Text style={styles.uploadLinkTextSmall}>Add Book Stats</Text>
+              <Text style={styles.uploadSubTextSmall}>Tap here to upload a photo</Text>
+            </View>
+          </TouchableOpacity>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Price</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" keyboardType="numeric" />
-        </View>
+          {/* 6. Price & Description */}
+          <View style={styles.inputSection}>
+            <Text style={styles.label}>Price</Text>
+            <TextInput style={styles.textInputPill} placeholder="Price" keyboardType="numeric" placeholderTextColor="#4f5b70" />
+          </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Description</Text>
-          <TextInput 
-            style={[styles.input, styles.textArea]} 
-            multiline 
-            numberOfLines={4} 
-            placeholderTextColor="#64748b" 
-          />
-        </View>
+          <View style={styles.inputSection}>
+            <Text style={styles.label}>Description</Text>
+            <TextInput 
+              style={[styles.textInputPill, styles.textArea]} 
+              multiline 
+              placeholder="Description" 
+              placeholderTextColor="#4f5b70"
+            />
+          </View>
 
-        {/* --- SUBMIT BUTTON --- */}
-        <TouchableOpacity style={styles.submitBtn}>
-          <Text style={styles.submitBtnText}>Add to Trove</Text>
-          <ChevronRight color="#fff" size={20} />
-        </TouchableOpacity>
+          {/* 7. Final Button */}
+          <TouchableOpacity style={styles.submitBtn}>
+            <Text style={styles.submitBtnText}>Add to Trove</Text>
+            <Text style={styles.submitBtnArrow}>→</Text>
+          </TouchableOpacity>
 
-      </ScrollView>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
-
-// Sub-component for Condition Cards
-const ConditionCard = ({ label, icon, isActive, onPress }) => (
-  <TouchableOpacity 
-    onPress={onPress}
-    style={[styles.condBox, isActive && styles.condBoxActive]}
-  >
-    <View style={[styles.radioOuter, isActive && styles.radioActive]}>
-        {isActive && <View style={styles.radioInner} />}
-    </View>
-    {icon}
-    <Text style={[styles.condText, isActive && styles.condTextActive]}>{label}</Text>
-  </TouchableOpacity>
-);
-
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    backgroundColor: '#0a101d', // Dark Navy background
+    backgroundColor: '#0a0e1a', // Exact background from image
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    height: 60,
   },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
+  backArrow: { color: '#fff', fontSize: 24 },
+  headerTitle: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  
+  // ScrollView Configuration
+  scrollView: {
+    flex: 1,
   },
-  scrollBody: {
+  scrollContent: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 40, // Important: gives space at the bottom for scrolling
   },
-  uploadMain: {
+
+  // UI Components
+  coverUploadBox: {
     height: 180,
-    backgroundColor: 'rgba(59, 130, 246, 0.05)',
-    borderRadius: 20,
+    backgroundColor: '#121928',
+    borderRadius: 15,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#1e2738',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 25,
+    marginVertical: 15,
   },
-  cameraCircle: {
+  iconCircle: {
     width: 50,
     height: 50,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
     borderRadius: 25,
+    backgroundColor: '#1c263d',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 10,
   },
-  uploadTitle: {
-    color: '#3b82f6',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-  uploadSub: {
-    color: '#64748b',
-    fontSize: 12,
-    marginTop: 4,
-  },
-  label: {
+  cameraEmoji: { fontSize: 24 },
+  uploadLinkText: { color: '#3491f5', fontSize: 16, fontWeight: 'bold' },
+  uploadSubText: { color: '#6d7a91', fontSize: 12, marginTop: 4 },
+
+  inputSection: { marginBottom: 20 },
+  label: { color: '#fff', fontSize: 14, fontWeight: 'bold', marginBottom: 10 },
+  textInputPill: {
+    backgroundColor: '#121928',
+    borderRadius: 25,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     color: '#fff',
     fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 8,
-    marginTop: 15,
   },
-  input: {
-    backgroundColor: '#161e2e',
-    borderRadius: 15,
-    paddingHorizontal: 15,
-    height: 50,
-    color: '#fff',
-  },
-  textArea: {
-    height: 100,
-    paddingTop: 15,
-    textAlignVertical: 'top',
-  },
-  row: {
-    flexDirection: 'row',
-  },
-  genreContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
+  
+  genreWrap: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 15 },
   genreChip: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 15,
+    paddingVertical: 8,
     borderRadius: 20,
-    marginBottom: 8,
+    marginRight: 10,
+    marginBottom: 10,
   },
-  genreActive: {
-    backgroundColor: '#3b82f6',
+  chipBlue: { backgroundColor: '#3491f5' },
+  chipGrey: { backgroundColor: '#ced4da' },
+  genreText: { fontWeight: 'bold', fontSize: 13 },
+
+  conditionRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 25 },
+  condCard: {
+    width: (width - 60) / 3, // Responsive width based on screen size
+    height: 100,
+    backgroundColor: '#121928',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
   },
-  genreInactive: {
-    backgroundColor: '#cbd5e1',
+  condCardActive: { borderColor: '#3491f5' },
+  condCardInactive: { borderColor: 'transparent' },
+  selectionIndicator: { position: 'absolute', top: 8, right: 8 },
+  radioOuter: { 
+    width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: '#4f5b70',
+    justifyContent: 'center', alignItems: 'center' 
   },
-  genreText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  conditionRow: {
+  radioActive: { borderColor: '#3491f5' },
+  radioInner: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3491f5' },
+  condEmoji: { fontSize: 22, marginBottom: 5, color: '#4f5b70' },
+  condText: { color: '#6d7a91', fontSize: 12, fontWeight: 'bold' },
+
+  statsUploadBox: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  condBox: {
-    width: (width - 60) / 3,
-    height: 90,
-    backgroundColor: '#161e2e',
+    backgroundColor: '#121928',
+    padding: 15,
     borderRadius: 15,
-    justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 25,
     borderWidth: 1,
-    borderColor: 'transparent',
+    borderColor: '#1e2738',
   },
-  condBoxActive: {
-    borderColor: '#3b82f6',
-    backgroundColor: 'rgba(59, 130, 246, 0.05)',
+  smallIconCircle: {
+    width: 36, height: 36, borderRadius: 18, backgroundColor: '#1c263d',
+    justifyContent: 'center', alignItems: 'center', marginRight: 15
   },
-  condText: {
-    color: '#64748b',
-    fontSize: 12,
-    marginTop: 8,
-  },
-  condTextActive: {
-    color: '#3b82f6',
-    fontWeight: 'bold',
-  },
-  radioOuter: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.5,
-    borderColor: '#64748b',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioActive: {
-    borderColor: '#3b82f6',
-  },
-  radioInner: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#3b82f6',
-  },
-  uploadSmall: {
-    height: 80,
-    backgroundColor: 'rgba(59, 130, 246, 0.05)',
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 5,
-  },
-  uploadTitleSmall: {
-    color: '#3b82f6',
-    fontWeight: 'bold',
-    fontSize: 13,
-    marginTop: 4,
-  },
-  uploadSubSmall: {
-    color: '#64748b',
-    fontSize: 10,
-  },
+  uploadLinkTextSmall: { color: '#3491f5', fontSize: 14, fontWeight: 'bold' },
+  uploadSubTextSmall: { color: '#6d7a91', fontSize: 10 },
+
+  textArea: { height: 100, textAlignVertical: 'top' },
+
   submitBtn: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#3491f5',
     height: 55,
-    borderRadius: 25,
+    borderRadius: 30,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 30,
+    marginTop: 10,
   },
-  submitBtnText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginRight: 8,
-  },
+  submitBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  submitBtnArrow: { color: '#fff', fontSize: 20, marginLeft: 10 },
 });
 
-export default ListBookScreen;
+export default AddBook;
