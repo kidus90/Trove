@@ -8,32 +8,35 @@ import {
   Image,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Coin from "../components/Coin.js";
 
 export default function BookDetail() {
-  const navigation=useNavigation();
+  const navigation = useNavigation();
   return (
     <View style={styles.screen}>
+      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft} onPress={() => useNavigation().goBack()}>
+        <TouchableOpacity style={styles.headerLeft} onPress={() => navigation.goBack()}>
           <Text style={styles.icon}>{'←'}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Book Details</Text>
         <View style={styles.pointsBadge}>
-          <Text style={styles.pointsText}>2,450</Text>
+          <Coin />
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      
         {/* Image area */}
         <View style={styles.imageArea}>
-          <View style={styles.dotsRow}>
-            <View style={[styles.dot, styles.dotActive]} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
-          </View>
+          <Image 
+            source={require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg")} 
+            style={styles.bookImage} 
+            resizeMode="contain"
+          />
         </View>
-
-        {/* Main card that overlaps the image area */}
+      
+        {/* Main card */}
         <View style={styles.cardContainer}>
           <View style={styles.pillRow}>
             <View style={styles.pill}> 
@@ -45,12 +48,14 @@ export default function BookDetail() {
           <Text style={styles.author}>Thomas H. Cormen</Text>
 
           <View style={styles.swapCard}>
-            <View style={styles.avatar} />
+            <Image source={{ uri: 'https://i.pravatar.cc/100?u=alex' }} style={styles.avatar} />
             <View style={styles.swapTextWrap}>
               <Text style={styles.swapSmall}>Swapping with</Text>
               <Text style={styles.swapName}>Alex M.</Text>
             </View>
-            <View style={styles.chatIcon} />
+            <View style={styles.chatIcon}>
+              <MaterialCommunityIcons name="chat-outline" size={22} color="#9fe0ff" />
+            </View>
           </View>
 
           <Text style={styles.sectionTitle}>Book Details</Text>
@@ -94,7 +99,6 @@ export default function BookDetail() {
             <Text style={styles.linkText}>Report Issue</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
     </View>
   );
 }
@@ -102,7 +106,7 @@ export default function BookDetail() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#07121a',
   },
   header: {
     height: 64,
@@ -110,7 +114,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
-    borderBottomWidth: 0,
+    backgroundColor: '#07121a',
   },
   headerLeft: {
     position: 'absolute',
@@ -137,44 +141,38 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#283f50',
   },
-  pointsText: {
-    color: '#9fe0ff',
-    fontWeight: '700',
+  scrollView: {
+    flex: 1,
   },
   scrollContent: {
     paddingBottom: 30,
   },
   imageArea: {
-    height: 160,
-    backgroundColor: '#0f1a20',
+    backgroundColor: '#07121a',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 20,
   },
-  dotsRow: {
-    position: 'absolute',
-    bottom: 28,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#2e4956',
-    marginHorizontal: 6,
-  },
-  dotActive: {
-    backgroundColor: '#2ea6ff',
+  bookImage: {
+    width: 220,
+    height: 320,
+    borderRadius: 12,
   },
   cardContainer: {
     backgroundColor: '#07121a',
-    marginTop: -60,
+    marginTop: -20,
     paddingHorizontal: 20,
     paddingBottom: 30,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
   pillRow: {
     alignItems: 'flex-start',
-    marginTop: 6,
+    marginTop: 4,
     marginBottom: 10,
   },
   pill: {
@@ -211,7 +209,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#cfe6ea',
     marginRight: 12,
   },
   swapTextWrap: {
@@ -231,6 +228,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 10,
     backgroundColor: '#152a33',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
     color: '#bfe9ff',
@@ -276,7 +275,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryButtonText: {
-    color: '#07121a',
+    color: '#fff',
     fontWeight: '800',
   },
   linkButton: {

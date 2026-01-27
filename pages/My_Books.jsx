@@ -83,7 +83,10 @@ const My_Books = () => {
       </ScrollView>
 
       {/* Floating Action Button (FAB) */}
-      <TouchableOpacity style={styles.fab}>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate('Explore', { focusSearch: true })}
+      >
         <Icon name="magnify" size={24} color="white" />
         <Text style={styles.fabText}>Find a book</Text>
       </TouchableOpacity>

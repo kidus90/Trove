@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,6 +10,7 @@ import {
   Image,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Coin from "../components/Coin.js";
 
 // --- Theme Colors ---
 const colors = {
@@ -30,11 +31,20 @@ const books = [
 ];
 
 // --- Main Component ---
-export default function ExploreApp() {
+export default function ExploreApp({ route }) {
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
   const [activeGenre, setActiveGenre] = useState('Sci-Fi');
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    if (route && route.params && route.params.focusSearch) {
+      // small timeout to ensure the screen is focused and input is mounted
+      const t = setTimeout(() => searchRef.current && searchRef.current.focus && searchRef.current.focus(), 250);
+      return () => clearTimeout(t);
+    }
+  }, [route && route.params && route.params.focusSearch]);
 
   // Navigate to Details
   const openBook = (book) => {
@@ -62,7 +72,8 @@ export default function ExploreApp() {
             <Icon name="book-open-variant" size={24} color={colors.accent} style={{ marginRight: 10 }} />
             <Text style={styles.headerTitle}>Discover</Text>
           </View>
-          <Coin count={120} />
+          <Coin />
+          {/* <Coin count={120} /> */}
         </View>
 
         {/* Search bar */}
@@ -70,6 +81,7 @@ export default function ExploreApp() {
           <View style={styles.searchContainer}>
             <Icon name="magnify" size={20} color={colors.textSecondary} />
             <TextInput
+              ref={searchRef}
               placeholder="Search books..."
               placeholderTextColor={colors.textSecondary}
               style={styles.searchInput}
@@ -150,16 +162,16 @@ function DetailsScreen({ book, onBack }) {
   );
 }
 
-// --- Sub-Components ---
+// // --- Sub-Components ---
 
-function Coin({ count }) {
-  return (
-    <View style={styles.coinBadge}>
-      <Icon name="database" size={14} color="#FBBF24" />
-      <Text style={styles.coinText}>{count}</Text>
-    </View>
-  );
-}
+// function Coin({ count }) {
+//   return (
+//     <View style={styles.coinBadge}>
+//       <Icon name="database" size={14} color="#FBBF24" />
+//       <Text style={styles.coinText}>{count}</Text>
+//     </View>
+//   );
+// }
 
 function Chip({ label, selected, onPress }) {
   return (
