@@ -7,7 +7,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 
 export default function BookDetail({ route, navigation }) {
@@ -64,7 +64,7 @@ export default function BookDetail({ route, navigation }) {
               <Text style={styles.swapName}>{book.partner}</Text>
             </View>
             <View style={styles.chatIcon}>
-              <MaterialCommunityIcons name="chat-outline" size={22} color="#9fe0ff" />
+              <Icon name="chat-outline" size={22} color="#9fe0ff" />
             </View>
           </View>
 
