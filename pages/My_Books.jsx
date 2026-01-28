@@ -20,6 +20,8 @@ const pendingBooks = [
     author: 'Angelina anudo',
     status: 'Awaiting Confirmation',
     partner: '@booklover88',
+    genre: 'Fiction',
+    published : '2020',
     cover: 'https://d1csarkz8obe9u.cloudfront.net/posterpreviews/contemporary-fiction-night-time-book-cover-design-template-1be47835c3058eb42211574e0c4ed8bf_screen.jpg?ts=1734004864',
   },
   {
@@ -27,6 +29,8 @@ const pendingBooks = [
     title: 'Atomic Habits',
     author: 'James Clear',
     status: 'Awaiting Approval',
+    published : '2018',
+    genre: 'Self-help',
     partner: '@jenreads',
     cover: 'https://images-na.ssl-images-amazon.com/images/I/818PnYus11L._AC_UL600_SR600,600_.jpg' ,
   },

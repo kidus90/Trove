@@ -7,32 +7,33 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import Coin from '../components/Coin.js';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+
 
 export default function BookDetail({ route, navigation }) {
   const book = (route && route.params && route.params.book) || {
-    title: 'Introduction to Algorithms',
-    author: 'Thomas H. Cormen',
+    title: 'None',
+    author: 'Unknown',
     cover: null,
-    condition: 'Used - Good',
+    condition: 'Unknown',
     genre: 'Comp Sci',
-    published: '2022',
-    edition: '4th Edition',
-    partner: 'Alex M.',
+    published: '0',
+    edition: 'Unknown',
+    partner: 'Unknown',
   };
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft} onPress={() => navigation.goBack()}>
-          <Text style={styles.icon}>back</Text>
+        <TouchableOpacity
+          style={styles.headerLeft}
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 30, bottom: 10, left: 10, right: 10 }}
+        >
+          <Icon name="arrow-left" style={styles.icon} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Book Details</Text>
-        <View style={styles.pointsBadge}>
-          <Coin />
-        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView>
         {/* Image area */}
         <View style={styles.imageArea}>
           {book.cover ? (
@@ -42,11 +43,6 @@ export default function BookDetail({ route, navigation }) {
               resizeMode="cover"
             />
           ) : null}
-          <View style={styles.dotsRow}>
-            <View style={[styles.dot, styles.dotActive]} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
-          </View>
         </View>
 
         {/* Main card that overlaps the image area */}
@@ -121,47 +117,33 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: 12,
     borderBottomWidth: 0,
+    backgroundColor: '#0f1a20',
+    paddingTop: 12,
+    paddingBottom: 12,
   },
   headerLeft: {
+    zIndex: 10,
     position: 'absolute',
-    left: 12,
-    top: 18,
+    left: 15,
+    top: 38,
   },
   icon: {
     color: '#ffffff',
     fontSize: 22,
-  },
-  headerTitle: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  pointsBadge: {
-    position: 'absolute',
-    right: 12,
-    top: 12,
-    backgroundColor: '#152a33',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#283f50',
+    borderRadius: 20,
+    padding: 8,
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   pointsText: {
     color: '#9fe0ff',
     fontWeight: '700',
   },
-  scrollContent: {
-    paddingBottom: 30,
-  },
   imageArea: {
-    height: 160,
+    height: 300,
     backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
@@ -195,7 +177,6 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     backgroundColor: '#07121a',
-    marginTop: -60,
     paddingHorizontal: 20,
     paddingBottom: 30,
   },
