@@ -23,6 +23,7 @@ export default function BookDetail({ route, navigation }) {
   };
   return (
     <View style={styles.screen}>
+      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.headerLeft}
@@ -44,8 +45,8 @@ export default function BookDetail({ route, navigation }) {
             />
           ) : null}
         </View>
-
-        {/* Main card that overlaps the image area */}
+      
+        {/* Main card */}
         <View style={styles.cardContainer}>
           <View style={styles.pillRow}>
             <View style={styles.pill}> 
@@ -57,12 +58,14 @@ export default function BookDetail({ route, navigation }) {
           <Text style={styles.author}>{book.author}</Text>
 
           <View style={styles.swapCard}>
-            <View style={styles.avatar} />
+            <Image source={{ uri: 'https://i.pravatar.cc/100?u=alex' }} style={styles.avatar} />
             <View style={styles.swapTextWrap}>
               <Text style={styles.swapSmall}>Swapping with</Text>
               <Text style={styles.swapName}>{book.partner}</Text>
             </View>
-            <View style={styles.chatIcon} />
+            <View style={styles.chatIcon}>
+              <MaterialCommunityIcons name="chat-outline" size={22} color="#9fe0ff" />
+            </View>
           </View>
 
           <Text style={styles.sectionTitle}>Book Details</Text>
@@ -114,7 +117,7 @@ export default function BookDetail({ route, navigation }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#07121a',
   },
   header: {
     flexDirection: 'row',
@@ -138,15 +141,15 @@ const styles = StyleSheet.create({
     padding: 8,
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
-  pointsText: {
-    color: '#9fe0ff',
-    fontWeight: '700',
+  scrollView: {
+    flex: 1,
   },
   imageArea: {
     height: 300,
     backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 20,
   },
   imageCover: {
     position: 'absolute',
@@ -179,10 +182,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#07121a',
     paddingHorizontal: 20,
     paddingBottom: 30,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
   pillRow: {
     alignItems: 'flex-start',
-    marginTop: 6,
+    marginTop: 4,
     marginBottom: 10,
   },
   pill: {
@@ -219,7 +228,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#cfe6ea',
     marginRight: 12,
   },
   swapTextWrap: {
@@ -239,6 +247,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 10,
     backgroundColor: '#152a33',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
     color: '#bfe9ff',
@@ -284,7 +294,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryButtonText: {
-    color: '#07121a',
+    color: '#fff',
     fontWeight: '800',
   },
   linkButton: {

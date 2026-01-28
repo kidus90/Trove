@@ -65,7 +65,7 @@ const My_Swap = () => {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Icon name="book-open-page-variant" size={24} color="#C4C4C4" />
+          <Icon name="book-open-variant" size={24} color="#6492e8ff" />
           <Text style={styles.headerTitle}>Trove</Text>
         </View>
         <View style={styles.headerRight}>

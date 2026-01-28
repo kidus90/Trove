@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet,
   View,
@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
+  TextInput,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +18,7 @@ const pendingBooks = [
   {
     id: '1',
     title: 'Memory',
-    author: 'Angelina anudo',
+    author: 'Angelina Anudo',
     status: 'Awaiting Confirmation',
     partner: '@booklover88',
     genre: 'Fiction',
@@ -32,13 +33,83 @@ const pendingBooks = [
     published : '2018',
     genre: 'Self-help',
     partner: '@jenreads',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/818PnYus11L._AC_UL600_SR600,600_.jpg' ,
+    cover: 'https://images-na.ssl-images-amazon.com/images/I/818PnYus11L._AC_UL600_SR600,600_.jpg',
+  },
+];
+
+const inProgressBooks = [
+  {
+    id: '3',
+    title: 'The Midnight Library',
+    author: 'Matt Haig',
+    status: 'Reading in Progress',
+    partner: '@nightowlreader',
+    cover: 'https://images-na.ssl-images-amazon.com/images/I/81vpsIs58WL.jpg',
+  },
+  {
+    id: '4',
+    title: 'Educated',
+    author: 'Tara Westover',
+    status: 'Currently Reading',
+    partner: '@lifelonglearner',
+    cover: 'https://images-na.ssl-images-amazon.com/images/I/91uwocAMtSL.jpg',
+  },
+];
+
+const completedBooks = [
+  {
+    id: '5',
+    title: 'The Alchemist',
+    author: 'Paulo Coelho',
+    status: 'Completed',
+    partner: '@dreamchaser',
+    cover: 'https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg',
+  },
+  {
+    id: '6',
+    title: 'Becoming',
+    author: 'Michelle Obama',
+    status: 'Finished',
+    partner: '@inspiredreader',
+    cover: 'https://images-na.ssl-images-amazon.com/images/I/81h2gWPTYJL.jpg',
   },
 ];
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
+  const [searchText, setSearchText] = useState('');
+  const [filteredBooks, setFilteredBooks] = useState(pendingBooks);
   const navigation = useNavigation();
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    let sourceBooks = [];
+    if (activeTab === 'Pending') {
+      sourceBooks = pendingBooks;
+    } else if (activeTab === 'In Progress') {
+      sourceBooks = inProgressBooks;
+    } else if (activeTab === 'Completed') {
+      sourceBooks = completedBooks;
+    }
+
+    if (searchText.trim() !== '') {
+      const results = sourceBooks.filter(
+        (book) =>
+          book.title.toLowerCase().includes(searchText.toLowerCase()) ||
+          book.author.toLowerCase().includes(searchText.toLowerCase())
+      );
+      setFilteredBooks(results);
+    } else {
+      setFilteredBooks(sourceBooks);
+    }
+  }, [activeTab, searchText]);
+
+  const handleFindBook = () => {
+    if (searchText.trim() === '') {
+      alert('Please enter a search term');
+      return;
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
@@ -46,16 +117,31 @@ const My_Books = () => {
 
       {/* Header */}
       <View style={styles.header}>
-        <View style={{ width: 40 }} /> {/* Spacer to center title */}
+        <View style={{ width: 40 }} />
         <Text style={styles.headerTitle}>My Books</Text>
         <Coin />
+      </View>
+
+      {/* Search Bar */}
+      <View style={{ paddingHorizontal: 20, marginTop: 18 }}>
+        <View style={styles.searchContainer}>
+          <Icon name="magnify" size={20} color="#94A3B8" />
+          <TextInput
+            ref={searchRef}
+            placeholder="Search books..."
+            placeholderTextColor="#94A3B8"
+            style={styles.searchInput}
+            value={searchText}
+            onChangeText={setSearchText}
+          />
+        </View>
       </View>
 
       {/* Tabs */}
       <View style={styles.tabContainer}>
         {['Pending', 'In Progress', 'Completed'].map((tab) => (
-          <TouchableOpacity 
-            key={tab} 
+          <TouchableOpacity
+            key={tab}
             onPress={() => setActiveTab(tab)}
             style={styles.tabButton}
           >
@@ -82,23 +168,28 @@ const My_Books = () => {
                 <Text style={styles.detailsButtonText}>View Details</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        ))}
+          ))
+        ) : (
+          <Text style={{ color: 'white', textAlign: 'center', marginTop: 20 }}>
+            No books found
+          </Text>
+        )}
       </ScrollView>
 
       {/* Floating Action Button (FAB) */}
-      <TouchableOpacity style={styles.fab}>
+      {/* <TouchableOpacity style={styles.fab} onPress={handleFindBook}>
         <Icon name="magnify" size={24} color="white" />
         <Text style={styles.fabText}>Find a book</Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
     </SafeAreaView>
   );
 };
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F172A', // Very dark blue/black background
+    backgroundColor: '#0F172A',
   },
   header: {
     flexDirection: 'row',
@@ -112,18 +203,18 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: 'white',
   },
-  coinContainer: {
+  searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#1E293B',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
-  coinText: {
-    color: '#61AFEF',
-    fontWeight: 'bold',
-    marginLeft: 4,
+  searchInput: {
+    flex: 1,
+    color: 'white',
+    marginLeft: 10,
   },
   tabContainer: {
     flexDirection: 'row',
@@ -156,7 +247,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   card: {
-    backgroundColor: '#1E293B', // Dark card color
+    backgroundColor: '#1E293B',
     borderRadius: 16,
     padding: 15,
     flexDirection: 'row',
@@ -230,4 +321,3 @@ const styles = StyleSheet.create({
 });
 
 export default My_Books;
-
