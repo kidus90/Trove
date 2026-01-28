@@ -63,10 +63,10 @@ const My_Profile = () => {
       <ScrollView style={styles.container}>
         {/* Top Bar */}
         <View style={styles.topBar}>
-          <View style={{width: '40%'}}/>
+          <View style={{flex: 1}}/>
           <Text style={styles.topBarTitle}>My Profile</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
-            <Icon name="account-cog" size={35} color="white" style={{width: '17.5%'}} />
+            <Icon name="account-cog" size={35} color="white" />
           </TouchableOpacity>
         </View>
 

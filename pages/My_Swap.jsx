@@ -12,9 +12,9 @@ import {
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import Coin from "../components/Coin.js";
 
-const CARD_WIDTH = 334;
-const CARD_IMAGE_WIDTH = 261;
-const CARD_IMAGE_HEIGHT = 401;
+const CARD_WIDTH = 300;
+const CARD_IMAGE_WIDTH = 234;
+const CARD_IMAGE_HEIGHT = 360;
 
 const bookData = [
   {
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#333A4C",
     borderRadius: 15,
     width: CARD_WIDTH,
-    height: 493,
+    height: 452,
     overflow: "visible",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 5 },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     shadowOpacity: 0.2,
     shadowRadius: 10,
-    marginTop: 30,
+    marginTop: 20,
     elevation: 8,
   },
   gradientOverlay: {
@@ -276,8 +276,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 15,
     paddingVertical: 8,
-    marginTop: 20,
-    marginLeft: -240,
+    marginTop: 16,
+    alignSelf: 'center',
     borderWidth: 2,
     borderColor: "#1F72CD",
   },
@@ -288,9 +288,12 @@ const styles = StyleSheet.create({
   },
   actionButtonsContainer: {
     flexDirection: "row",
-    gap: 30,
+    width: CARD_WIDTH,
+    maxWidth: "92%",
+    justifyContent: "space-evenly",
     alignItems: "center",
-    marginTop: 30,
+    marginTop: 10,
+    alignSelf: 'center',
   },
   actionButton: {
     width: 61,
