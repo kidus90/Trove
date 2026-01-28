@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Coin from '../components/Coin.js';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from "../components/Coin.js";
+
 
 // --- Theme Colors ---
 const colors = {
