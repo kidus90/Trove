@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  SafeAreaView,
   StyleSheet,
   View,
   Text,
@@ -10,7 +9,8 @@ import {
   StatusBar,
   TextInput,
 } from 'react-native';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Coin from '../components/Coin';
 import { useNavigation } from '@react-navigation/native';
 
@@ -21,6 +21,8 @@ const pendingBooks = [
     author: 'Angelina Anudo',
     status: 'Awaiting Confirmation',
     partner: '@booklover88',
+    genre: 'Fiction',
+    published : '2020',
     cover: 'https://d1csarkz8obe9u.cloudfront.net/posterpreviews/contemporary-fiction-night-time-book-cover-design-template-1be47835c3058eb42211574e0c4ed8bf_screen.jpg?ts=1734004864',
   },
   {
@@ -28,6 +30,8 @@ const pendingBooks = [
     title: 'Atomic Habits',
     author: 'James Clear',
     status: 'Awaiting Approval',
+    published : '2018',
+    genre: 'Self-help',
     partner: '@jenreads',
     cover: 'https://images-na.ssl-images-amazon.com/images/I/818PnYus11L._AC_UL600_SR600,600_.jpg',
   },
@@ -108,7 +112,7 @@ const My_Books = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
       {/* Header */}
@@ -151,22 +155,18 @@ const My_Books = () => {
 
       {/* Book List */}
       <ScrollView contentContainerStyle={styles.listContent}>
-        {filteredBooks.length > 0 ? (
-          filteredBooks.map((item) => (
-            <View key={item.id} style={styles.card}>
-              <Image source={{ uri: item.cover }} style={styles.bookCover} />
-              <View style={styles.cardDetails}>
-                <Text style={styles.statusText}>{item.status}</Text>
-                <Text style={styles.bookTitle}>{item.title}</Text>
-                <Text style={styles.authorText}>{item.author}</Text>
-                <Text style={styles.partnerText}>With {item.partner}</Text>
-                <TouchableOpacity
-                  style={styles.detailsButton}
-                  onPress={() => navigation.navigate('Details')}
-                >
-                  <Text style={styles.detailsButtonText}>View Details</Text>
-                </TouchableOpacity>
-              </View>
+        {pendingBooks.map((item) => (
+          <View key={item.id} style={styles.card}>
+            <Image source={{ uri: item.cover }} style={styles.bookCover} />
+            <View style={styles.cardDetails}>
+              <Text style={styles.statusText}>{item.status}</Text>
+              <Text style={styles.bookTitle}>{item.title}</Text>
+              <Text style={styles.authorText}>{item.author}</Text>
+              <Text style={styles.partnerText}>With {item.partner}</Text>
+                            
+              <TouchableOpacity style={styles.detailsButton} onPress={() => navigation.navigate('Details', { book: item })}>
+                <Text style={styles.detailsButtonText}>View Details</Text>
+              </TouchableOpacity>
             </View>
           ))
         ) : (
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 5,
   },
   headerTitle: {
     fontSize: 20,

@@ -7,33 +7,43 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Coin from "../components/Coin.js";
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
-export default function BookDetail() {
-  const navigation = useNavigation();
+
+export default function BookDetail({ route, navigation }) {
+  const book = (route && route.params && route.params.book) || {
+    title: 'None',
+    author: 'Unknown',
+    cover: null,
+    condition: 'Unknown',
+    genre: 'Comp Sci',
+    published: '0',
+    edition: 'Unknown',
+    partner: 'Unknown',
+  };
   return (
     <View style={styles.screen}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft} onPress={() => navigation.goBack()}>
-          <Text style={styles.icon}>{'←'}</Text>
+        <TouchableOpacity
+          style={styles.headerLeft}
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 30, bottom: 10, left: 10, right: 10 }}
+        >
+          <Icon name="arrow-left" style={styles.icon} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Book Details</Text>
-        <View style={styles.pointsBadge}>
-          <Coin />
-        </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView>
         {/* Image area */}
         <View style={styles.imageArea}>
-          <Image 
-            source={require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg")} 
-            style={styles.bookImage} 
-            resizeMode="contain"
-          />
+          {book.cover ? (
+            <Image
+              source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover}
+              style={styles.imageCover}
+              resizeMode="cover"
+            />
+          ) : null}
         </View>
       
         {/* Main card */}
@@ -44,14 +54,14 @@ export default function BookDetail() {
             </View>
           </View>
 
-          <Text style={styles.title}>Introduction to Algorithms</Text>
-          <Text style={styles.author}>Thomas H. Cormen</Text>
+          <Text style={styles.title}>{book.title}</Text>
+          <Text style={styles.author}>{book.author}</Text>
 
           <View style={styles.swapCard}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?u=alex' }} style={styles.avatar} />
             <View style={styles.swapTextWrap}>
               <Text style={styles.swapSmall}>Swapping with</Text>
-              <Text style={styles.swapName}>Alex M.</Text>
+              <Text style={styles.swapName}>{book.partner}</Text>
             </View>
             <View style={styles.chatIcon}>
               <MaterialCommunityIcons name="chat-outline" size={22} color="#9fe0ff" />
@@ -63,22 +73,22 @@ export default function BookDetail() {
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Genre</Text>
-              <Text style={styles.gridItemValue}>Comp Sci</Text>
+              <Text style={styles.gridItemValue}>{book.genre || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Published</Text>
-              <Text style={styles.gridItemValue}>2022</Text>
+              <Text style={styles.gridItemValue}>{book.published || '—'}</Text>
             </View>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Edition</Text>
-              <Text style={styles.gridItemValue}>4th Edition</Text>
+              <Text style={styles.gridItemValue}>{book.edition || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Condition</Text>
-              <Text style={styles.gridItemValue}>Used - Good</Text>
+              <Text style={styles.gridItemValue}>{book.condition || '—'}</Text>
             </View>
           </View>
 
@@ -110,58 +120,66 @@ const styles = StyleSheet.create({
     backgroundColor: '#07121a',
   },
   header: {
-    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: 12,
-    backgroundColor: '#07121a',
+    borderBottomWidth: 0,
+    backgroundColor: '#0f1a20',
+    paddingTop: 12,
+    paddingBottom: 12,
   },
   headerLeft: {
+    zIndex: 10,
     position: 'absolute',
-    left: 12,
-    top: 18,
+    left: 15,
+    top: 38,
   },
   icon: {
     color: '#ffffff',
     fontSize: 22,
-  },
-  headerTitle: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  pointsBadge: {
-    position: 'absolute',
-    right: 12,
-    top: 12,
-    backgroundColor: '#152a33',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#283f50',
+    borderRadius: 20,
+    padding: 8,
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   scrollView: {
     flex: 1,
   },
-  scrollContent: {
-    paddingBottom: 30,
-  },
   imageArea: {
-    backgroundColor: '#07121a',
+    height: 300,
+    backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 20,
   },
-  bookImage: {
-    width: 220,
-    height: 320,
-    borderRadius: 12,
+  imageCover: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
+  },
+  dotsRow: {
+    position: 'absolute',
+    bottom: 28,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#2e4956',
+    marginHorizontal: 6,
+  },
+  dotActive: {
+    backgroundColor: '#2ea6ff',
   },
   cardContainer: {
     backgroundColor: '#07121a',
-    marginTop: -20,
     paddingHorizontal: 20,
     paddingBottom: 30,
     borderTopLeftRadius: 20,

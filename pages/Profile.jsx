@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   FlatList,
   Dimensions,
-  ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -24,6 +23,15 @@ const listings = [
   },
   {
     id: '2',
+    title: 'Klara and the Sun',
+    author: 'Kazuo Ishiguro',
+    status: 'Pending Swap',
+    image: require('../assets/a_million_to_one.jpg'),
+    action: 'View Details',
+    actionType: 'view',
+  },
+  {
+    id: '3',
     title: 'Klara and the Sun',
     author: 'Kazuo Ishiguro',
     status: 'Pending Swap',
@@ -60,13 +68,13 @@ const My_Profile = () => {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView style={styles.container}>
+      <View style={styles.container}>
         {/* Top Bar */}
         <View style={styles.topBar}>
-          <View style={{width: '40%'}}/>
+          <View style={{flex: 1}}/>
           <Text style={styles.topBarTitle}>My Profile</Text>
           <TouchableOpacity onPress={() => navigation.navigate('Settings')}>
-            <Icon name="account-cog" size={35} color="white" style={{width: '17.5%'}} />
+            <Icon name="account-cog" size={35} color="white" />
           </TouchableOpacity>
         </View>
 
@@ -125,7 +133,7 @@ const My_Profile = () => {
             }
           />
         )}
-      </ScrollView>
+      </View>
 
       {/* Floating Add Button */}
       <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate('AddBook')}>
@@ -139,7 +147,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: '#101622',
     paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingTop: 25,
   },
   topBar: {
     width: '100%',
@@ -227,7 +235,7 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   listingsContainer: {
-    paddingBottom: 100,
+    paddingBottom: 230,
   },
   listingCard: {
     flexDirection: 'row',
