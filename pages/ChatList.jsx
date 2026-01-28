@@ -139,11 +139,6 @@ const ChatList = ({ navigation }) => {
         <Text style={styles.footerText}>Keep swiping to find more books!</Text>
         <View style={{ height: 100 }} /> 
       </ScrollView>
-
-      {/* Floating Action Button (FAB) */}
-      <TouchableOpacity style={styles.fab}>
-        <MaterialCommunityIcons name="card-text-outline" size={28} color="#94A3B8" />
-      </TouchableOpacity>
     </SafeAreaView>
   );
 };

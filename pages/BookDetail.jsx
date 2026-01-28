@@ -26,7 +26,7 @@ export default function BookDetail() {
         </View>
       </View>
 
-      
+      <ScrollView showsVerticalScrollIndicator={false}>
         {/* Image area */}
         <View style={styles.imageArea}>
           <Image 
@@ -99,6 +99,7 @@ export default function BookDetail() {
             <Text style={styles.linkText}>Report Issue</Text>
           </TouchableOpacity>
         </View>
+      </ScrollView>
     </View>
   );
 }
