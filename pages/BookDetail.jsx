@@ -7,25 +7,41 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import Coin from '../components/Coin.js';
 
-export default function BookDetail() {
-  const navigation=useNavigation();
+export default function BookDetail({ route, navigation }) {
+  const book = (route && route.params && route.params.book) || {
+    title: 'Introduction to Algorithms',
+    author: 'Thomas H. Cormen',
+    cover: null,
+    condition: 'Used - Good',
+    genre: 'Comp Sci',
+    published: '2022',
+    edition: '4th Edition',
+    partner: 'Alex M.',
+  };
   return (
     <View style={styles.screen}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft} onPress={() => useNavigation().goBack()}>
-          <Text style={styles.icon}>{'←'}</Text>
+        <TouchableOpacity style={styles.headerLeft} onPress={() => navigation.goBack()}>
+          <Text style={styles.icon}>back</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Book Details</Text>
         <View style={styles.pointsBadge}>
-          <Text style={styles.pointsText}>2,450</Text>
+          <Coin />
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Image area */}
         <View style={styles.imageArea}>
+          {book.cover ? (
+            <Image
+              source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover}
+              style={styles.imageCover}
+              resizeMode="cover"
+            />
+          ) : null}
           <View style={styles.dotsRow}>
             <View style={[styles.dot, styles.dotActive]} />
             <View style={styles.dot} />
@@ -41,14 +57,14 @@ export default function BookDetail() {
             </View>
           </View>
 
-          <Text style={styles.title}>Introduction to Algorithms</Text>
-          <Text style={styles.author}>Thomas H. Cormen</Text>
+          <Text style={styles.title}>{book.title}</Text>
+          <Text style={styles.author}>{book.author}</Text>
 
           <View style={styles.swapCard}>
             <View style={styles.avatar} />
             <View style={styles.swapTextWrap}>
               <Text style={styles.swapSmall}>Swapping with</Text>
-              <Text style={styles.swapName}>Alex M.</Text>
+              <Text style={styles.swapName}>{book.partner}</Text>
             </View>
             <View style={styles.chatIcon} />
           </View>
@@ -58,22 +74,22 @@ export default function BookDetail() {
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Genre</Text>
-              <Text style={styles.gridItemValue}>Comp Sci</Text>
+              <Text style={styles.gridItemValue}>{book.genre || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Published</Text>
-              <Text style={styles.gridItemValue}>2022</Text>
+              <Text style={styles.gridItemValue}>{book.published || '—'}</Text>
             </View>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Edition</Text>
-              <Text style={styles.gridItemValue}>4th Edition</Text>
+              <Text style={styles.gridItemValue}>{book.edition || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Condition</Text>
-              <Text style={styles.gridItemValue}>Used - Good</Text>
+              <Text style={styles.gridItemValue}>{book.condition || '—'}</Text>
             </View>
           </View>
 
@@ -149,6 +165,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  imageCover: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
   },
   dotsRow: {
     position: 'absolute',

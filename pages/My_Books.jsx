@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  SafeAreaView,
   StyleSheet,
   View,
   Text,
@@ -10,6 +9,7 @@ import {
   StatusBar,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Coin from '../components/Coin';
 import { useNavigation } from '@react-navigation/native';
 
@@ -37,7 +37,7 @@ const My_Books = () => {
   const navigation = useNavigation();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
       {/* Header */}
@@ -74,7 +74,7 @@ const My_Books = () => {
               <Text style={styles.authorText}>{item.author}</Text>
               <Text style={styles.partnerText}>With {item.partner}</Text>
                             
-              <TouchableOpacity style={styles.detailsButton} onPress={()=> navigation.navigate("Details")}>
+              <TouchableOpacity style={styles.detailsButton} onPress={() => navigation.navigate('Details', { book: item })}>
                 <Text style={styles.detailsButtonText}>View Details</Text>
               </TouchableOpacity>
             </View>
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 5,
   },
   headerTitle: {
     fontSize: 20,
