@@ -28,7 +28,6 @@ const styles = StyleSheet.create({
   coinContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#333A4C',
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 5,

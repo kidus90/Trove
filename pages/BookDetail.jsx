@@ -7,33 +7,46 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-export default function BookDetail() {
-  const navigation=useNavigation();
+
+export default function BookDetail({ route, navigation }) {
+  const book = (route && route.params && route.params.book) || {
+    title: 'None',
+    author: 'Unknown',
+    cover: null,
+    condition: 'Unknown',
+    genre: 'Comp Sci',
+    published: '0',
+    edition: 'Unknown',
+    partner: 'Unknown',
+  };
   return (
     <View style={styles.screen}>
+      {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity style={styles.headerLeft} onPress={() => useNavigation().goBack()}>
-          <Text style={styles.icon}>{'←'}</Text>
+        <TouchableOpacity
+          style={styles.headerLeft}
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 30, bottom: 10, left: 10, right: 10 }}
+        >
+          <Icon name="arrow-left" style={styles.icon} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Book Details</Text>
-        <View style={styles.pointsBadge}>
-          <Text style={styles.pointsText}>2,450</Text>
-        </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView>
         {/* Image area */}
         <View style={styles.imageArea}>
-          <View style={styles.dotsRow}>
-            <View style={[styles.dot, styles.dotActive]} />
-            <View style={styles.dot} />
-            <View style={styles.dot} />
-          </View>
+          {book.cover ? (
+            <Image
+              source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover}
+              style={styles.imageCover}
+              resizeMode="cover"
+            />
+          ) : null}
         </View>
-
-        {/* Main card that overlaps the image area */}
+      
+        {/* Main card */}
         <View style={styles.cardContainer}>
           <View style={styles.pillRow}>
             <View style={styles.pill}> 
@@ -41,16 +54,18 @@ export default function BookDetail() {
             </View>
           </View>
 
-          <Text style={styles.title}>Introduction to Algorithms</Text>
-          <Text style={styles.author}>Thomas H. Cormen</Text>
+          <Text style={styles.title}>{book.title}</Text>
+          <Text style={styles.author}>{book.author}</Text>
 
           <View style={styles.swapCard}>
-            <View style={styles.avatar} />
+            <Image source={{ uri: 'https://i.pravatar.cc/100?u=alex' }} style={styles.avatar} />
             <View style={styles.swapTextWrap}>
               <Text style={styles.swapSmall}>Swapping with</Text>
-              <Text style={styles.swapName}>Alex M.</Text>
+              <Text style={styles.swapName}>{book.partner}</Text>
             </View>
-            <View style={styles.chatIcon} />
+            <View style={styles.chatIcon}>
+              <Icon name="chat-outline" size={22} color="#9fe0ff" />
+            </View>
           </View>
 
           <Text style={styles.sectionTitle}>Book Details</Text>
@@ -58,22 +73,22 @@ export default function BookDetail() {
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Genre</Text>
-              <Text style={styles.gridItemValue}>Comp Sci</Text>
+              <Text style={styles.gridItemValue}>{book.genre || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Published</Text>
-              <Text style={styles.gridItemValue}>2022</Text>
+              <Text style={styles.gridItemValue}>{book.published || '—'}</Text>
             </View>
           </View>
 
           <View style={styles.gridRow}>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Edition</Text>
-              <Text style={styles.gridItemValue}>4th Edition</Text>
+              <Text style={styles.gridItemValue}>{book.edition || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Condition</Text>
-              <Text style={styles.gridItemValue}>Used - Good</Text>
+              <Text style={styles.gridItemValue}>{book.condition || '—'}</Text>
             </View>
           </View>
 
@@ -102,53 +117,50 @@ export default function BookDetail() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#07121a',
   },
   header: {
-    height: 64,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     paddingHorizontal: 12,
     borderBottomWidth: 0,
+    backgroundColor: '#0f1a20',
+    paddingTop: 12,
+    paddingBottom: 12,
   },
   headerLeft: {
+    zIndex: 10,
     position: 'absolute',
-    left: 12,
-    top: 18,
+    left: 15,
+    top: 38,
   },
   icon: {
     color: '#ffffff',
     fontSize: 22,
+    borderRadius: 20,
+    padding: 8,
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
-  headerTitle: {
-    color: '#ffffff',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  pointsBadge: {
-    position: 'absolute',
-    right: 12,
-    top: 12,
-    backgroundColor: '#152a33',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#283f50',
-  },
-  pointsText: {
-    color: '#9fe0ff',
-    fontWeight: '700',
-  },
-  scrollContent: {
-    paddingBottom: 30,
+  scrollView: {
+    flex: 1,
   },
   imageArea: {
-    height: 160,
+    height: 300,
     backgroundColor: '#0f1a20',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 20,
+  },
+  imageCover: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+    borderBottomLeftRadius: 12,
+    borderBottomRightRadius: 12,
   },
   dotsRow: {
     position: 'absolute',
@@ -168,13 +180,18 @@ const styles = StyleSheet.create({
   },
   cardContainer: {
     backgroundColor: '#07121a',
-    marginTop: -60,
     paddingHorizontal: 20,
     paddingBottom: 30,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
   pillRow: {
     alignItems: 'flex-start',
-    marginTop: 6,
+    marginTop: 4,
     marginBottom: 10,
   },
   pill: {
@@ -211,7 +228,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#cfe6ea',
     marginRight: 12,
   },
   swapTextWrap: {
@@ -231,6 +247,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 10,
     backgroundColor: '#152a33',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
     color: '#bfe9ff',
@@ -276,7 +294,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   primaryButtonText: {
-    color: '#07121a',
+    color: '#fff',
     fontWeight: '800',
   },
   linkButton: {

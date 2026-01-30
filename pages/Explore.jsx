@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StyleSheet,
   Image,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Coin from '../components/Coin.js';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+
 
 // --- Theme Colors ---
 const colors = {
@@ -30,11 +32,20 @@ const books = [
 ];
 
 // --- Main Component ---
-export default function ExploreApp() {
+export default function ExploreApp({ route }) {
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
   const [activeGenre, setActiveGenre] = useState('Sci-Fi');
+  const searchRef = useRef(null);
+
+  useEffect(() => {
+    if (route && route.params && route.params.focusSearch) {
+      // small timeout to ensure the screen is focused and input is mounted
+      const t = setTimeout(() => searchRef.current && searchRef.current.focus && searchRef.current.focus(), 250);
+      return () => clearTimeout(t);
+    }
+  }, [route && route.params && route.params.focusSearch]);
 
   // Navigate to Details
   const openBook = (book) => {
@@ -53,7 +64,7 @@ export default function ExploreApp() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
         
         {/* Header */}
@@ -62,7 +73,7 @@ export default function ExploreApp() {
             <Icon name="book-open-variant" size={24} color={colors.accent} style={{ marginRight: 10 }} />
             <Text style={styles.headerTitle}>Discover</Text>
           </View>
-          <Coin count={120} />
+          <Coin />
         </View>
 
         {/* Search bar */}
@@ -70,6 +81,7 @@ export default function ExploreApp() {
           <View style={styles.searchContainer}>
             <Icon name="magnify" size={20} color={colors.textSecondary} />
             <TextInput
+              ref={searchRef}
               placeholder="Search books..."
               placeholderTextColor={colors.textSecondary}
               style={styles.searchInput}
@@ -124,7 +136,7 @@ export default function ExploreApp() {
 // --- Details Screen Component ---
 function DetailsScreen({ book, onBack }) {
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
       <View style={{ padding: 20 }}>
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Icon name="arrow-left" size={24} color={colors.textPrimary} />
@@ -147,17 +159,6 @@ function DetailsScreen({ book, onBack }) {
         </TouchableOpacity>
       </View>
     </SafeAreaView>
-  );
-}
-
-// --- Sub-Components ---
-
-function Coin({ count }) {
-  return (
-    <View style={styles.coinBadge}>
-      <Icon name="database" size={14} color="#FBBF24" />
-      <Text style={styles.coinText}>{count}</Text>
-    </View>
   );
 }
 
@@ -203,8 +204,6 @@ function BookGridCard({ book, onPress }) {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingTop: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headerTitle: { fontSize: 22, fontWeight: '800', color: colors.textPrimary },
-  coinBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1E293B', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
-  coinText: { color: '#FFF', marginLeft: 5, fontWeight: '700', fontSize: 14 },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#0F172A', borderRadius: 15, paddingHorizontal: 15, paddingVertical: 12 },
   searchInput: { flex: 1, marginLeft: 10, color: colors.textPrimary, fontSize: 15 },
   sectionTitle: { fontSize: 18, fontWeight: '700', color: colors.textPrimary },
