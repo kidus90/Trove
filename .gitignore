@@ -39,3 +39,43 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Ignore all logfiles and tempfiles
+/Backend/log/*
+/Backend/tmp/*
+!/Backend/log/.keep
+!/Backend/tmp/.keep
+
+# Ignore Byebug command history file
+/Backend/.byebug_history
+
+# Ignore sensitive credentials
+/Backend/config/master.key
+/Backend/config/credentials/*.key
+/Backend/config/initializers/secret_token.rb
+/Backend/.env
+/Backend/.env*.local
+
+# Ignore databases
+/Backend/db/*.sqlite3
+/Backend/db/*.sqlite3-journal
+/Backend/db/*.sqlite3-[0-9]*
+
+# Ignore dependencies and precompiled assets
+/Backend/node_modules
+/Backend/public/assets
+/Backend/public/packs
+/Backend/public/packs-test
+/Backend/public/uploads
+/Backend/vendor/bundle
+/Backend/.bundle
+
+# Ignore system files
+/Backend/.DS_Store
+/Backend/Thumbs.db
+
+# Ignore storage and cache
+/Backend/storage/*
+!/Backend/storage/.keep
+/Backend/public/system
+/Backend/coverage/
