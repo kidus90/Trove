@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_02_210613) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_02_213434) do
   create_table "books", force: :cascade do |t|
     t.integer "owner_id", null: false
     t.string "title"
@@ -18,7 +18,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_02_210613) do
     t.integer "year"
     t.integer "genre"
     t.string "edition"
-    t.string "condition"
+    t.integer "condition"
     t.text "description"
     t.string "image_url"
     t.string "condition_image"
@@ -55,7 +55,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_02_210613) do
   create_table "swap_actions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "book_id", null: false
-    t.string "action_type"
+    t.integer "action_type"
     t.datetime "created_time"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -82,7 +82,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_02_210613) do
   create_table "transactions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.decimal "amount", null: false
-    t.string "transaction_type"
+    t.integer "transaction_type"
     t.string "status"
     t.datetime "created"
     t.datetime "created_at", null: false

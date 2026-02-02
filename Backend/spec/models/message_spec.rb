@@ -68,4 +68,52 @@ RSpec.describe Message, type: :model do
       expect(message.created_at).not_to be_nil
     end
   end
+
+  context "database persistence" do
+    it "saves to database with valid attributes" do
+      expect { message.save }.to change(Message, :count).by(1)
+    end
+
+    it "does not save with invalid attributes" do
+      message.content = nil
+      expect { message.save }.not_to change(Message, :count)
+    end
+  end
+
+  context "factory" do
+    it "builds valid message" do
+      expect(build(:message)).to be_valid
+    end
+
+    it "creates valid message" do
+      expect(create(:message)).to be_persisted
+    end
+  end
+
+  context "attributes" do
+    it "has content" do
+      message.content = "Hello world"
+      expect(message.content).to eq("Hello world")
+    end
+
+    it "has is_read defaulting to false" do
+      expect(message.is_read).to be false
+    end
+  end
+
+  context "associations details" do
+    it "has correct foreign keys" do
+      message.save
+      expect(message.sender_id).not_to be_nil
+      expect(message.receiver_id).not_to be_nil
+      expect(message.swap_id).not_to be_nil
+    end
+
+    it "can access associated records" do
+      message.save
+      expect(message.sender).to be_persisted
+      expect(message.receiver).to be_persisted
+      expect(message.swap).to be_persisted
+    end
+  end
 end

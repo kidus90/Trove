@@ -4,7 +4,7 @@ FactoryBot.define do
     association :book2, factory: :book
     association :user1, factory: :user
     association :user2, factory: :user
-    status { "Pending" } # pending by default
+    status { :pending }
     created_time { Time.current }
     closed_time { nil }
   end
