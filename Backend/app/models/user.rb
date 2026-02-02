@@ -9,13 +9,16 @@ class User < ApplicationRecord
   has_one :setting, dependent: :destroy
 
   # Validations
+  validates :name, presence: true
+  validates :email, presence: true, uniqueness: { case_sensitive: false }
+
   validates :username, presence: true, uniqueness: true
-  validates :email, presence: true, uniqueness: true, 
-            format: { 
-              with: /\A[\w+\-.]+@bitscollege\.edu\z/i, 
-              message: "must be a valid .edu college email address" 
+  validates :email, presence: true, uniqueness: true,
+            format: {
+              with: /\A[\w+\-.]+@bitscollege\.edu\z/i,
+              message: "must be a valid .edu college email address"
             }
-  validates :password, length: { minimum: 8 }, allow_nil: true
+  validates :password, length: { minimum: 6 }, allow_nil: true
 
   # Logic for points and ratings
   validates :points, numericality: { greater_than_or_equal_to: 0 }
@@ -29,5 +32,9 @@ class User < ApplicationRecord
   # Logic for active shared books currently holding
   def current_active_books
     books.where(status: :available).count
+  end
+
+  def full_name
+    name
   end
 end

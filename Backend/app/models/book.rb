@@ -7,7 +7,8 @@ class Book < ApplicationRecord
   # Validations
   validates :title, :author, :year, :genre, presence: true
   validates :year, numericality: { only_integer: true }
-  validates :condition, inclusion: { in: ["New", "Used", "Fair", "Poor"] }
+  validates :condition, inclusion: { in: [ "New", "Used", "Fair", "Poor" ] }
+  validates :price, numericality: { greater_than_or_equal_to: 0 }
 
   # Custom Methods
   def summary

@@ -51,8 +51,9 @@ group :development, :test do
   gem "brakeman", require: false
 
   # RSpec for Rails
-  gem 'rspec-rails'
-
+  gem "rspec-rails"
+  gem "factory_bot_rails"
+  gem "faker"
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end
