@@ -5,7 +5,6 @@ class User < ApplicationRecord
   has_many :books, foreign_key: :owner_id, dependent: :destroy
   has_many :saved_books, dependent: :destroy
   has_many :favorites, through: :saved_books, source: :book
-  
   has_many :transactions, dependent: :destroy
   has_one :setting, dependent: :destroy
 
@@ -17,7 +16,7 @@ class User < ApplicationRecord
               message: "must be a valid .edu college email address" 
             }
   validates :password, length: { minimum: 8 }, allow_nil: true
-  
+
   # Logic for points and ratings
   validates :points, numericality: { greater_than_or_equal_to: 0 }
   validates :rating, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 5 }

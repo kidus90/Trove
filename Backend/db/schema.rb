@@ -10,7 +10,87 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_31_125321) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_02_190021) do
+  create_table "books", force: :cascade do |t|
+    t.integer "owner_id", null: false
+    t.string "title"
+    t.string "author"
+    t.integer "year"
+    t.integer "genre"
+    t.string "edition"
+    t.string "condition"
+    t.text "description"
+    t.string "image_url"
+    t.string "condition_image"
+    t.integer "price"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_books_on_owner_id"
+  end
+
+  create_table "messages", force: :cascade do |t|
+    t.integer "sender_id", null: false
+    t.integer "receiver_id", null: false
+    t.integer "swap_id", null: false
+    t.text "content"
+    t.boolean "is_read", default: false
+    t.datetime "created"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["receiver_id"], name: "index_messages_on_receiver_id"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
+    t.index ["swap_id"], name: "index_messages_on_swap_id"
+  end
+
+  create_table "saved_books", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.datetime "created", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_saved_books_on_book_id"
+    t.index ["user_id"], name: "index_saved_books_on_user_id"
+  end
+
+  create_table "swap_actions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.string "action_type"
+    t.datetime "created_time"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_swap_actions_on_book_id"
+    t.index ["user_id"], name: "index_swap_actions_on_user_id"
+  end
+
+  create_table "swap_agreements", force: :cascade do |t|
+    t.integer "book1_id", null: false
+    t.integer "book2_id", null: false
+    t.integer "user1_id", null: false
+    t.integer "user2_id", null: false
+    t.string "status"
+    t.datetime "created_time", null: false
+    t.datetime "closed_time"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book1_id"], name: "index_swap_agreements_on_book1_id"
+    t.index ["book2_id"], name: "index_swap_agreements_on_book2_id"
+    t.index ["user1_id"], name: "index_swap_agreements_on_user1_id"
+    t.index ["user2_id"], name: "index_swap_agreements_on_user2_id"
+  end
+
+  create_table "transactions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.decimal "amount", null: false
+    t.string "transaction_type"
+    t.string "status"
+    t.datetime "created"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_transactions_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "username", null: false
     t.string "email", null: false
@@ -24,4 +104,18 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_31_125321) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
   end
+
+  add_foreign_key "books", "users", column: "owner_id"
+  add_foreign_key "messages", "swap_agreements", column: "swap_id"
+  add_foreign_key "messages", "users", column: "receiver_id"
+  add_foreign_key "messages", "users", column: "sender_id"
+  add_foreign_key "saved_books", "books"
+  add_foreign_key "saved_books", "users"
+  add_foreign_key "swap_actions", "books"
+  add_foreign_key "swap_actions", "users"
+  add_foreign_key "swap_agreements", "books", column: "book1_id"
+  add_foreign_key "swap_agreements", "books", column: "book2_id"
+  add_foreign_key "swap_agreements", "users", column: "user1_id"
+  add_foreign_key "swap_agreements", "users", column: "user2_id"
+  add_foreign_key "transactions", "users"
 end
