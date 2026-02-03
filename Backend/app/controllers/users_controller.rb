@@ -19,8 +19,11 @@ class UsersController < ApplicationController
   end
 
   def my_swaps
-    closed_swaps = current_user.initiated_swap_agreements.where(status: :closed).or(current_user.received_swap_agreements.where(status: :closed)).includes(:book1, :book2, :user1, :user2)
-    render json: closed_swaps.as_json(
+    swaps = current_user.initiated_swap_agreements
+                         .or(current_user.received_swap_agreements)
+                         .includes(:book1, :book2, :user1, :user2)
+
+    render json: swaps.as_json(
       include: {
         book1: { only: [:id, :title, :author, :condition] },
         book2: { only: [:id, :title, :author, :condition] },

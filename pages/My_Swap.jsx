@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
 import Coin from "../components/Coin.jsx";
 
 const CARD_WIDTH = 300;
@@ -19,6 +20,7 @@ const CARD_IMAGE_WIDTH = 234;
 const CARD_IMAGE_HEIGHT = 360;
 
 const My_Swap = () => {
+  const navigation = useNavigation();
   const [books, setBooks] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -76,6 +78,15 @@ const My_Swap = () => {
 
       if (!response.ok) {
         throw new Error('Failed to record action');
+      }
+
+      const result = await response.json();
+
+      // If the backend reports a mutual match, navigate to the Exchange screen
+      if (result.match_found) {
+        navigation.navigate('Exchange', {
+          swapAgreement: result.swap_agreement,
+        });
       }
 
       // Move to next book

@@ -2,7 +2,12 @@ class BooksController < ApplicationController
   before_action :authenticate_user!, only: [:create, :my_books, :swap_action]
 
   def index
-    books = Book.all
+    # For the swap page, don't show the current user's own books.
+    books = if respond_to?(:current_user) && current_user.present?
+              Book.where.not(owner_id: current_user.id)
+            else
+              Book.all
+            end
     render json: books.as_json(include: :owner)
   end
 
@@ -48,7 +53,16 @@ class BooksController < ApplicationController
       current_user.saved_books.find_or_create_by!(book: book)
     end
 
-    render json: { success: true, swap_action: swap_action }, status: :created
+    # If a mutual like occurred, the model will have attached the
+    # created swap agreement to this instance.
+    match = swap_action.matched_swap_agreement
+
+    render json: {
+      success: true,
+      swap_action: swap_action,
+      match_found: match.present?,
+      swap_agreement: match
+    }, status: :created
   rescue ActiveRecord::RecordInvalid => e
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
   end
@@ -66,10 +80,6 @@ private
 
   def book_params
     params.require(:book).permit(:title, :author, :year, :genre, :condition, :price, :description, :image_url)
-  end
-
-  def current_user 
-    User.first # Placeholder until auth is implemented 
   end
 
 end
