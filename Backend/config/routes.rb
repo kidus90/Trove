@@ -22,6 +22,11 @@ Rails.application.routes.draw do
   get 'my_swaps', to: 'users#my_swaps'
   get 'saved_books', to: 'users#saved_books'
 
+  # Swap agreements
+  resources :swap_agreements, only: [] do
+    post 'confirm', on: :member
+  end
+
   # Books routes
   resources :books, only: [:index, :show, :create]
   get 'my_books', to: 'books#my_books'

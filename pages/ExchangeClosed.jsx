@@ -18,7 +18,7 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 const swappedBook = {
   titlePrimary: 'batman vengeance of bane one shot cover chuck dixon',
   titleSecondary: 'Early Transcendentals',
-  coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"), 
+  coverImage: require("../assets/a_million_to_one.jpg"), 
   swappedDate: 'Oct 25',
 };
 

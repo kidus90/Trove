@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,27 +8,23 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Dimensions,
+  TextInput,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Coin from '../components/Coin.jsx';
 
 
-const { width } = Dimensions.get('window');
-const BOOK_COVER_WIDTH = (width * 0.9) / 2 - 20; // Roughly half of card width minus margin
+const BOOK_COVER_WIDTH = (400 * 0.9) / 2 - 20; // Roughly half of card width minus margin
 const BOOK_COVER_HEIGHT = BOOK_COVER_WIDTH * 1.5; // Typical book aspect ratio
-
-// --- Mock Data ---
-const currentUser = {
-  coins: 2450,
-};
 
 const userYou = {
   name: 'You',
   profilePic: require('../assets/Profilepic.webp'),
   book: {
     title: 'Batman vengeance of Bane',
-    coverImage: require('../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg'),
-
+    coverImage: { uri: 'https://via.placeholder.com/300x400/cccccc/000000?text=Batman' },
   },
 };
 
@@ -37,10 +33,9 @@ const userAlex = {
   profilePic: require('../assets/babypic.png'),
   book: {
     title: 'The Mage in Black',
-    coverImage: require('../assets/The-mage-in-black.webp'),
+    coverImage: { uri: 'https://via.placeholder.com/300x400/cccccc/000000?text=Mage' },
   },
 };
-
 
 const meetupDetails = {
   location: 'Main Library Entrance',
@@ -50,20 +45,82 @@ const meetupDetails = {
 
 // --- Main Exchange Confirmation Component ---
 const Exchange = () => {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const { swapAgreement } = route.params || {};
+
+  // State for editing meetup details
+  const [isEditing, setIsEditing] = useState(false);
+  const [location, setLocation] = useState(meetupDetails.location);
+  const [dateTime, setDateTime] = useState(meetupDetails.dateTime);
+  const [additionalTerms, setAdditionalTerms] = useState(meetupDetails.additionalTerms);
+  const [user1Acceptance, setUser1Acceptance] = useState(swapAgreement?.user1_acceptance || false);
+  const [user2Acceptance, setUser2Acceptance] = useState(swapAgreement?.user2_acceptance || false);
+
+  // Use swapAgreement data if available, else fall back to mock
+  const userYouData = swapAgreement ? {
+    name: swapAgreement.user1.name,
+    profilePic: require('../assets/Profilepic.webp'),
+    book: {
+      title: swapAgreement.book1.title,
+      coverImage: { uri: swapAgreement.book1.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
+    },
+  } : userYou;
+  const userAlexData = swapAgreement ? {
+    name: swapAgreement.user2.name,
+    profilePic: require('../assets/babypic.png'),
+    book: {
+      title: swapAgreement.book2.title,
+      coverImage: { uri: swapAgreement.book2.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
+    },
+  } : userAlex;
+
+  const confirmExchange = async () => {
+    const token = await AsyncStorage.getItem('userToken');
+    if (!token) {
+      alert('Not logged in');
+      return;
+    }
+    try {
+      const response = await fetch(`http://localhost:3000/swap_agreements/${swapAgreement.id}/confirm`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setUser1Acceptance(data.user1_acceptance);
+        setUser2Acceptance(data.user2_acceptance);
+        alert(`Exchange confirmed. Status: ${data.status}`);
+        if (data.user1_acceptance && data.user2_acceptance) {
+          // Navigate to chat
+          const otherUser = swapAgreement.user1.name === 'You' ? swapAgreement.user2 : swapAgreement.user1;
+          navigation.navigate('MessagesDetail', {
+            userName: otherUser.name,
+            userImg: 'https://i.pravatar.cc/150?u=' + otherUser.name.toLowerCase().replace(' ', ''),
+          });
+        }
+      } else {
+        alert(data.errors ? data.errors.join(', ') : data.error || 'Error confirming');
+      }
+    } catch (error) {
+      alert('Network error');
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => console.log('Go back')}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-left" size={24} color="#C4C4C4" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Confirm Your Exchange</Text>
-        <View style={styles.coinContainer}>
-          <Icon name="currency-usd" size={18} color="#FFD700" />
-          <Text style={styles.coinText}>{currentUser.coins.toLocaleString()}</Text>
-        </View>
+        <Coin />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
@@ -71,26 +128,26 @@ const Exchange = () => {
         <View style={styles.swapSection}>
           {/* User You */}
           <View style={styles.userBlock}>
-            <Image source={userYou.profilePic} style={styles.profilePic} />
-            <Text style={styles.userName}>{userYou.name}</Text>
+            <Image source={userYouData.profilePic} style={styles.profilePic} />
+            <Text style={styles.userName}>{userYouData.name}</Text>
           </View>
 
           {/* Swap Icon */}
           <Icon name="swap-horizontal" size={30} color="#61AFEF" style={styles.swapIcon} />
                     {/* User Alex */}
           <View style={styles.userBlock}>
-            <Image source={userAlex.profilePic} style={styles.profilePic} />
-            <Text style={styles.userName}>{userAlex.name}</Text>
+            <Image source={userAlexData.profilePic} style={styles.profilePic} />
+            <Text style={styles.userName}>{userAlexData.name}</Text>
           </View>
         </View>
 
         <View style={styles.booksContainer}>
-          <Image source={userYou.book.coverImage} style={styles.bookCover} />
-          <Image source={userAlex.book.coverImage} style={styles.bookCover} />
+          <Image source={userYouData.book.coverImage} style={styles.bookCover} />
+          <Image source={userAlexData.book.coverImage} style={styles.bookCover} />
         </View>
 
         <Text style={styles.swapDescription}>
-          You are swapping "{userYou.book.title}" for "{userAlex.book.title}".
+          You are swapping "{userYouData.book.title}" for "{userAlexData.book.title}".
         </Text>
 
         {/* Meetup Details Section */}
@@ -101,7 +158,16 @@ const Exchange = () => {
             <Icon name="map-marker-outline" size={24} color="#61AFEF" />
             <View style={styles.detailContent}>
               <Text style={styles.detailLabel}>Location</Text>
-              <Text style={styles.detailValue}>{meetupDetails.location}</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.detailValue}
+                  value={location}
+                  onChangeText={setLocation}
+                  placeholder="Enter location"
+                />
+              ) : (
+                <Text style={styles.detailValue}>{location}</Text>
+              )}
             </View>
           </View>
 
@@ -109,7 +175,16 @@ const Exchange = () => {
             <Icon name="calendar-range-outline" size={24} color="#61AFEF" />
             <View style={styles.detailContent}>
               <Text style={styles.detailLabel}>Date & Time</Text>
-              <Text style={styles.detailValue}>{meetupDetails.dateTime}</Text>
+              {isEditing ? (
+                <TextInput
+                  style={styles.detailValue}
+                  value={dateTime}
+                  onChangeText={setDateTime}
+                  placeholder="Enter date and time"
+                />
+              ) : (
+                <Text style={styles.detailValue}>{dateTime}</Text>
+              )}
             </View>
           </View>
 
@@ -117,7 +192,17 @@ const Exchange = () => {
             <Icon name="file-document-outline" size={24} color="#61AFEF" />
             <View style={styles.detailContent}>
               <Text style={styles.detailLabel}>Additional Terms</Text>
-              <Text style={styles.detailValue}>"{meetupDetails.additionalTerms}"</Text>
+              {isEditing ? (
+                <TextInput
+                  style={[styles.detailValue, { height: 60 }]}
+                  value={additionalTerms}
+                  onChangeText={setAdditionalTerms}
+                  placeholder="Enter additional terms"
+                  multiline
+                />
+              ) : (
+                <Text style={styles.detailValue}>{additionalTerms}</Text>
+              )}
             </View>
           </View>
         </View>
@@ -129,13 +214,16 @@ const Exchange = () => {
           </Text>
         </View>
 
+        {/* Acceptance Status */}
+        <Text style={styles.acceptanceText}>Confirmations: {(user1Acceptance ? 1 : 0) + (user2Acceptance ? 1 : 0)}/2</Text>
+
         {/* Action Buttons */}
-        <TouchableOpacity style={styles.confirmButton}>
+        <TouchableOpacity style={styles.confirmButton} onPress={confirmExchange}>
                       <Text style={styles.confirmButtonText}>Confirm Exchange</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => console.log('Propose Changes')}>
-          <Text style={styles.proposeChangesText}>Propose Changes</Text>
+        <TouchableOpacity onPress={() => setIsEditing(!isEditing)}>
+          <Text style={styles.proposeChangesText}>{isEditing ? 'Save Changes' : 'Propose Changes'}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -225,11 +313,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: '#333A4C', // Subtle border
     borderWidth: 2,
-    // Shadow for iOS
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
+    // Shadow for web
+    boxShadow: '0px 4px 5px rgba(0, 0, 0, 0.2)',
     // Shadow for Android
     elevation: 8,
   },
@@ -249,11 +334,8 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     padding: 20,
     width: '90%',
-    // Shadow for iOS
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
+    // Shadow for web
+    boxShadow: '0px 5px 10px rgba(0, 0, 0, 0.3)',
     // Shadow for Android
     elevation: 10,
     marginBottom: 25,
@@ -301,6 +383,13 @@ const styles = StyleSheet.create({
   tipTextBold: {
     fontWeight: 'bold',
     color: '#E0E0E0',
+  },
+
+  // Acceptance Status
+  acceptanceText: {
+    color: '#C4C4C4',
+    fontSize: 16,
+    marginBottom: 10,
   },
 
   // Action Buttons

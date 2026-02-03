@@ -64,12 +64,13 @@ const My_Books = () => {
             author: otherBook.author,
             status: statusLabel,
             owner: { username: otherUser.name },
-            cover: otherBook.image_url, // may be undefined; fallback handled in render
+            cover: otherBook.image_url,
             myBookTitle: myBook.title,
             myBookAuthor: myBook.author,
             otherBookTitle: otherBook.title,
             otherBookAuthor: otherBook.author,
             otherUserName: otherUser.name,
+            myBookImage: myBook.image_url,
             // Other book object for Details page (BookDetail will fetch full details by ID)
             otherBookData: {
               id: otherBook.id,
@@ -77,7 +78,14 @@ const My_Books = () => {
               author: otherBook.author,
               owner: { username: otherUser.name },
               status: statusLabel,
+              cover: otherBook.image_url,
+              genre: otherBook.genre,
+              condition: otherBook.condition,
+              year: otherBook.year,
+              price: otherBook.price,
+              description: otherBook.description || 'No description available.',
             },
+            swapAgreement: swap,
           };
         });
 
@@ -154,7 +162,7 @@ const My_Books = () => {
         {filteredBooks.length > 0 ? (
           filteredBooks.map((item) => (
             <View key={item.id} style={styles.card}>
-              <Image source={{ uri: item.cover || 'https://picsum.photos/90/130' }} style={styles.bookCover} />
+              <Image source={{ uri: item.cover }} style={styles.bookCover} />
               <View style={styles.cardDetails}>
                 <Text style={styles.statusText}>{item.status}</Text>
                 <Text style={styles.sectionLabel}>Swapping For</Text>
@@ -170,7 +178,7 @@ const My_Books = () => {
                 </Text>
                 <TouchableOpacity
                   style={styles.detailsButton}
-                  onPress={() => navigation.navigate('Details', { book: item.otherBookData })}
+                  onPress={() => navigation.navigate('Details', { book: item.otherBookData, myBookImage: item.myBookImage, swapAgreement: item.swapAgreement })}
                 >
                   <Text style={styles.detailsButtonText}>View Details</Text>
                 </TouchableOpacity>

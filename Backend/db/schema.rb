@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_02_213434) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_03_211628) do
   create_table "books", force: :cascade do |t|
     t.integer "owner_id", null: false
     t.string "title"
@@ -73,6 +73,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_02_213434) do
     t.datetime "closed_time"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "user1_acceptance"
+    t.boolean "user2_acceptance"
     t.index ["book1_id"], name: "index_swap_agreements_on_book1_id"
     t.index ["book2_id"], name: "index_swap_agreements_on_book2_id"
     t.index ["user1_id"], name: "index_swap_agreements_on_user1_id"

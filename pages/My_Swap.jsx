@@ -182,7 +182,7 @@ const My_Swap = () => {
 
             <View style={styles.imageWrapper}>
               <Image
-                source={currentBook.image_url ? { uri: currentBook.image_url } : require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg")}
+                source={{ uri: currentBook.image_url }}
                 style={styles.cardImage}
                 resizeMode="cover"
               />
