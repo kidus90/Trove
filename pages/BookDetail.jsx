@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,18 +9,28 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-
 export default function BookDetail({ route, navigation }) {
-  const book = (route && route.params && route.params.book) || {
-    title: 'None',
-    author: 'Unknown',
-    cover: null,
-    condition: 'Unknown',
-    genre: 'Comp Sci',
-    published: '0',
-    edition: 'Unknown',
-    partner: 'Unknown',
-  };
+  const [book, setBook] = useState(route?.params?.book || null);
+
+  useEffect(() => {
+    if (book?.id) {
+      fetch(`http://localhost:3000/books/${book.id}`)
+        .then((res) => res.json())
+        .then((data) => setBook(data))
+        .catch((err) => console.error(err));
+    }
+  }, [book?.id]);
+
+  if (!book) {
+    return (
+      <View style={styles.screen}>
+        <Text style={{ color: 'white', textAlign: 'center', marginTop: 50 }}>
+          Book not found
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       {/* Header */}
@@ -39,18 +49,18 @@ export default function BookDetail({ route, navigation }) {
         <View style={styles.imageArea}>
           {book.cover ? (
             <Image
-              source={typeof book.cover === 'string' ? { uri: book.cover } : book.cover}
+              source={{ uri: book.cover }}
               style={styles.imageCover}
               resizeMode="cover"
             />
           ) : null}
         </View>
-      
+
         {/* Main card */}
         <View style={styles.cardContainer}>
           <View style={styles.pillRow}>
-            <View style={styles.pill}> 
-              <Text style={styles.pillText}>Exchange in Progress</Text>
+            <View style={styles.pill}>
+              <Text style={styles.pillText}>{book.status || 'Unknown'}</Text>
             </View>
           </View>
 
@@ -60,8 +70,8 @@ export default function BookDetail({ route, navigation }) {
           <View style={styles.swapCard}>
             <Image source={{ uri: 'https://i.pravatar.cc/100?u=alex' }} style={styles.avatar} />
             <View style={styles.swapTextWrap}>
-              <Text style={styles.swapSmall}>Swapping with</Text>
-              <Text style={styles.swapName}>{book.partner}</Text>
+              <Text style={styles.swapSmall}>Owner</Text>
+              <Text style={styles.swapName}>{book.owner?.username || 'Unknown'}</Text>
             </View>
             <View style={styles.chatIcon}>
               <Icon name="chat-outline" size={22} color="#9fe0ff" />
@@ -76,17 +86,6 @@ export default function BookDetail({ route, navigation }) {
               <Text style={styles.gridItemValue}>{book.genre || '—'}</Text>
             </View>
             <View style={styles.gridItem}>
-              <Text style={styles.gridItemLabel}>Published</Text>
-              <Text style={styles.gridItemValue}>{book.published || '—'}</Text>
-            </View>
-          </View>
-
-          <View style={styles.gridRow}>
-            <View style={styles.gridItem}>
-              <Text style={styles.gridItemLabel}>Edition</Text>
-              <Text style={styles.gridItemValue}>{book.edition || '—'}</Text>
-            </View>
-            <View style={styles.gridItem}>
               <Text style={styles.gridItemLabel}>Condition</Text>
               <Text style={styles.gridItemValue}>{book.condition || '—'}</Text>
             </View>
@@ -94,16 +93,35 @@ export default function BookDetail({ route, navigation }) {
 
           <Text style={styles.sectionTitle}>Description</Text>
           <View style={styles.descBox}>
-            <Text style={styles.descText}>
-              Great condition, only a few highlighter marks on chapter 3. Need
-              this gone ASAP for next semester credits. The spine is intact and
-              there are no missing pages.
-            </Text>
+            <Text style={styles.descText}>{book.description || 'No description available.'}</Text>
           </View>
 
-          <TouchableOpacity style={styles.primaryButton}>
-            <Text style={styles.primaryButtonText}>Mark as Received</Text>
-          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() => {
+            fetch(`http://localhost:3000/books/${book.id}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+            book: { status: 'Completed' }, // new status
+            }),
+            })
+            .then((res) => res.json())
+            .then((updatedBook) => {
+            setBook(updatedBook); // update local state
+            alert('Book marked as received!');
+            })
+            .catch((err) => {
+            console.error(err);
+            alert('Error updating book status');
+            });
+            }}
+          >   
+  <Text style={styles.primaryButtonText}>Mark as Received</Text>
+</TouchableOpacity>
+
 
           <TouchableOpacity style={styles.linkButton}>
             <Text style={styles.linkText}>Report Issue</Text>
@@ -113,6 +131,7 @@ export default function BookDetail({ route, navigation }) {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   screen: {
