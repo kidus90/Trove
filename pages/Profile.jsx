@@ -17,6 +17,7 @@ const My_Profile = () => {
   const [user, setUser] = useState(null);
   const [listings, setListings] = useState([]);
   const [swapHistory, setSwapHistory] = useState([]);
+  const [savedBooks, setSavedBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('My Listings');
 
@@ -79,6 +80,17 @@ const My_Profile = () => {
         if (swapsResponse.ok) {
           setSwapHistory(swapsData);
         }
+
+        // Fetch saved books
+        const savedBooksResponse = await fetch('http://localhost:3000/saved_books', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        const savedBooksData = await savedBooksResponse.json();
+        if (savedBooksResponse.ok) {
+          setSavedBooks(savedBooksData);
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -116,6 +128,20 @@ const My_Profile = () => {
         </TouchableOpacity>
       </View>
       <Image source={item.image} style={styles.bookCover} />
+    </View>
+  );
+
+  const renderSavedBook = ({ item }) => (
+    <View style={styles.listingCard}>
+      <View style={styles.listingInfo}>
+        <Text style={styles.bookStatus}>Saved</Text>
+        <Text style={styles.bookTitle}>{item.book.title}</Text>
+        <Text style={styles.bookAuthor}>{item.book.author}</Text>
+        <TouchableOpacity style={styles.editButton}>
+          <Text style={styles.editButtonText}>View Details</Text>
+        </TouchableOpacity>
+      </View>
+      <Image source={item.book.image_url ? { uri: item.book.image_url } : require('../assets/paradox.jpg')} style={styles.bookCover} />
     </View>
   );
 
@@ -235,9 +261,18 @@ const My_Profile = () => {
         )}
 
         {activeTab === 'Preferences' && (
-          <View style={styles.preferencesContainer}>
-            <Text style={styles.preferencesText}>Preferences coming soon...</Text>
-          </View>
+          <FlatList
+            data={savedBooks}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderSavedBook}
+            contentContainerStyle={styles.listingsContainer}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No saved books yet</Text>
+                <Text style={styles.emptySubtext}>Books you save will appear here</Text>
+              </View>
+            }
+          />
         )}
       </View>
 
@@ -415,10 +450,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
+    boxShadow: '0px 3px 5px rgba(0, 0, 0, 0.3)',
     elevation: 6,
   },
   swapCard: {

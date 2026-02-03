@@ -1,5 +1,5 @@
 class UsersController < ApplicationController
-  before_action :authenticate_user!, only: [:me, :my_swaps]
+  before_action :authenticate_user!, only: [:me, :my_swaps, :saved_books]
 
   def create
     user_params_with_username = user_params.merge(username: user_params[:email])
@@ -29,6 +29,11 @@ class UsersController < ApplicationController
       },
       only: [:id, :status, :created_time, :closed_time]
     )
+  end
+
+  def saved_books
+    saved_books = current_user.saved_books.includes(:book)
+    render json: saved_books.as_json(include: :book)
   end
 
   private

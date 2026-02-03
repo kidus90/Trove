@@ -21,7 +21,7 @@ const userData = {
     name: 'Alex', // Assuming Alex is the other party
     book1: 'World History 101',
     book2: 'History 101',
-    profilePicPlaceholder: 'https://via.placeholder.com/30/B4B4B4/FFFFFF', // Placeholder for Alex's circle
+    profilePicPlaceholder: 'https://picsum.photos/30/30', // Placeholder for Alex's circle
   },
 };
 

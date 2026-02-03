@@ -96,7 +96,7 @@ const My_Books = () => {
         {filteredBooks.length > 0 ? (
           filteredBooks.map((item) => (
             <View key={item.id} style={styles.card}>
-              <Image source={{ uri: item.cover || 'https://via.placeholder.com/90x130' }} style={styles.bookCover} />
+              <Image source={{ uri: item.cover || 'https://picsum.photos/90/130' }} style={styles.bookCover} />
               <View style={styles.cardDetails}>
                 <Text style={styles.statusText}>{item.status}</Text>
                 <Text style={styles.bookTitle}>{item.title}</Text>

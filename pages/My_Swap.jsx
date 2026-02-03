@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Coin from "../components/Coin.js";
+import Coin from "../components/Coin.jsx";
 
 const CARD_WIDTH = 300;
 const CARD_IMAGE_WIDTH = 234;
