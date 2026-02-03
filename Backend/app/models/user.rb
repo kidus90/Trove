@@ -5,6 +5,7 @@ class User < ApplicationRecord
   has_many :books, foreign_key: :owner_id, dependent: :destroy
   has_many :saved_books, dependent: :destroy
   has_many :favorites, through: :saved_books, source: :book
+  has_many :swap_actions, dependent: :destroy
   has_many :transactions, dependent: :destroy
   has_one :setting, dependent: :destroy
   has_many :initiated_swap_agreements, class_name: "SwapAgreement", foreign_key: :user1_id, dependent: :destroy
