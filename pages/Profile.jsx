@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,9 +7,11 @@ import {
   TouchableOpacity,
   FlatList,
   Dimensions,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const My_Profile = () => {
@@ -19,92 +21,115 @@ const My_Profile = () => {
   const [swapHistory, setSwapHistory] = useState([]);
   const [savedBooks, setSavedBooks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [listingsLoading, setListingsLoading] = useState(false);
+  const [swapHistoryLoading, setSwapHistoryLoading] = useState(false);
+  const [savedBooksLoading, setSavedBooksLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('My Listings');
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        if (!token) {
-          navigation.navigate('Login');
-          return;
-        }
-
-        // Fetch user info
-        const userResponse = await fetch('http://localhost:3000/me', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const userData = await userResponse.json();
-        if (userResponse.ok) {
-          setUser({
-            id: userData.id,
-            name: userData.name,
-            school: 'BITS College', // Since email is @bitscollege.edu.et
-            rating: userData.rating || 5.0,
-            profilePic: require('../assets/Profilepic.webp'), // Default pic
-            completedSwapsCount: userData.completed_swaps_count || 0,
-            activeSwapAgreementsCount: userData.active_swap_agreements_count || 0,
-            savedBooksCount: userData.saved_books_count || 0,
-          });
-        }
-
-        // Fetch user's books
-        const booksResponse = await fetch('http://localhost:3000/my_books', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const booksData = await booksResponse.json();
-        if (booksResponse.ok) {
-          const formattedBooks = booksData.map(book => ({
-            id: book.id.toString(),
-            title: book.title,
-            author: book.author,
-            status: book.status || 'Available',
-            image: book.image_url ? { uri: book.image_url } : require('../assets/paradox.jpg'),
-            action: 'Edit Listing',
-            actionType: 'edit',
-          }));
-          setListings(formattedBooks);
-        }
-
-        // Fetch swap history
-        const swapsResponse = await fetch('http://localhost:3000/my_swaps', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const swapsData = await swapsResponse.json();
-        if (swapsResponse.ok) {
-          setSwapHistory(swapsData);
-        }
-
-        // Fetch saved books
-        const savedBooksResponse = await fetch('http://localhost:3000/saved_books', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const savedBooksData = await savedBooksResponse.json();
-        if (savedBooksResponse.ok) {
-          setSavedBooks(savedBooksData);
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
+  const fetchData = useCallback(async (isRefresh = false) => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        navigation.navigate('Login');y
+        return;
       }
-    };
 
+      if (isRefresh) {
+        setRefreshing(true);
+      }
+
+      // Fetch all data concurrently
+      const [userResponse, booksResponse, swapsResponse, savedBooksResponse] = await Promise.all([
+        fetch('http://localhost:3000/me', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+        fetch('http://localhost:3000/my_books', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+        fetch('http://localhost:3000/my_swaps', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+        fetch('http://localhost:3000/saved_books', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+      ]);
+
+      // Process user info
+      const userData = await userResponse.json();
+      if (userResponse.ok) {
+        setUser({
+          id: userData.id,
+          name: userData.name,
+          school: 'BITS College', // Since email is @bitscollege.edu.et
+          rating: userData.rating || 5.0,
+          profilePic: require('../assets/Profilepic.webp'), // Default pic
+          completedSwapsCount: userData.completed_swaps_count || 0,
+          activeSwapAgreementsCount: userData.active_swap_agreements_count || 0,
+          savedBooksCount: userData.saved_books_count || 0,
+        });
+      }
+
+      // Process user's books
+      const booksData = await booksResponse.json();
+      if (booksResponse.ok) {
+        const formattedBooks = booksData.map(book => ({
+          id: book.id.toString(),
+          title: book.title,
+          author: book.author,
+          status: book.status || 'Available',
+          image: book.image_url ? { uri: book.image_url } : require('../assets/paradox.jpg'),
+          action: 'Edit Listing',
+          actionType: 'edit',
+        }));
+        setListings(formattedBooks);
+      }
+
+      // Process swap history
+      const swapsData = await swapsResponse.json();
+      if (swapsResponse.ok) {
+        setSwapHistory(swapsData);
+      }
+
+      // Process saved books
+      const savedBooksData = await savedBooksResponse.json();
+      if (savedBooksResponse.ok) {
+        setSavedBooks(savedBooksData);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [navigation]);
+
+  const onRefresh = useCallback(() => {
+    fetchData(true);
+  }, [fetchData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [fetchData])
+  );
+
+  useEffect(() => {
     fetchData();
-  }, []);
+    
+    // Set up periodic refresh every 2 minutes for real-time updates
+    const interval = setInterval(() => {
+      fetchData();
+    }, 120000); // 2 minutes
+
+    return () => clearInterval(interval);
+  }, [fetchData]);
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <Text>Loading...</Text>
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#61AFEF" />
+        <Text style={styles.loadingText}>Loading your profile...</Text>
       </View>
     );
   }
@@ -236,6 +261,14 @@ const My_Profile = () => {
             keyExtractor={(item) => item.id}
             renderItem={renderListing}
             contentContainerStyle={styles.listingsContainer}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#61AFEF']}
+                tintColor="#61AFEF"
+              />
+            }
             ListFooterComponent={
               <>
                 <Text style={styles.noMoreText}>No more active listings</Text>
@@ -251,6 +284,14 @@ const My_Profile = () => {
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderSwapHistory}
             contentContainerStyle={styles.listingsContainer}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#61AFEF']}
+                tintColor="#61AFEF"
+              />
+            }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No completed swaps yet</Text>
@@ -266,6 +307,14 @@ const My_Profile = () => {
             keyExtractor={(item) => item.id.toString()}
             renderItem={renderSavedBook}
             contentContainerStyle={styles.listingsContainer}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                colors={['#61AFEF']}
+                tintColor="#61AFEF"
+              />
+            }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No saved books yet</Text>
@@ -289,6 +338,17 @@ const styles = StyleSheet.create({
     backgroundColor: '#101622',
     paddingHorizontal: 20,
     paddingTop: 25,
+  },
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: '#101622',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    color: '#61AFEF',
+    fontSize: 16,
+    marginTop: 10,
   },
   topBar: {
     width: '100%',
