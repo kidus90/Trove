@@ -9,7 +9,7 @@ import {
   Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Coin from '../components/Coin.js';
+import Coin from '../components/Coin.jsx';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
 

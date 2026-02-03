@@ -20,6 +20,7 @@ Rails.application.routes.draw do
   resources :users, only: [:create]
   get 'me', to: 'users#me'
   get 'my_swaps', to: 'users#my_swaps'
+  get 'saved_books', to: 'users#saved_books'
 
   # Books routes
   resources :books, only: [:index, :show, :create]

@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from '../components/Coin.js';
+import Coin from '../components/Coin.jsx';
 
 const { width } = Dimensions.get('window');
 
@@ -64,16 +64,6 @@ const Account = () => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => console.log('Go back')}>
-          <Icon name="arrow-left" size={24} color="#C4C4C4" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Account Details</Text>
-        <View style={styles.coinContainer}>
-          <Coin />
-        </View>
-      </View>
 
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         {/* Current Trover Points */}
