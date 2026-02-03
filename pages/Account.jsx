@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -14,43 +14,6 @@ import Coin from '../components/Coin.jsx';
 
 const { width } = Dimensions.get('window');
 
-// --- Mock Data ---
-const accountData = {
-  currentTroverPoints: 2450.00,
-  totalTransactions: 194,
-  totalSpendPoints: '12.5k', // String as it's displayed as "12.5k"
-  recentTransactions: [
-    {
-      id: 't1',
-      icon: 'swap-horizontal',
-      iconColor: '#C4C4C4',
-      title: 'Biology 101 Swap',
-      subtitle: 'Today, 2:30 PM',
-      amount: -250.00,
-      status: 'Completed',
-    },
-    {
-      id: 't2',
-      icon: 'credit-card-outline',
-      iconColor: '#C4C4C4',
-      title: 'Account Deposit',
-      subtitle: 'Yesterday, 9:15 AM',
-      amount: 500.00,
-      status: 'Apple Pay',
-    },
-    {
-      id: 't3',
-      icon: 'arrow-down-circle-outline', // Icon for money received
-      iconColor: '#4CAF50', // Green for positive transaction
-      title: 'Sold: Calc II',
-      subtitle: 'Oct 24, 4:45 PM',
-      amount: 150.00,
-      status: 'Received',
-    },
-    // Add more transactions as needed
-  ],
-};
-
 // Helper to format amount for display
 const formatAmount = (amount) => {
   const sign = amount >= 0 ? '+' : '-';
@@ -58,19 +21,38 @@ const formatAmount = (amount) => {
   return `${sign} ${absAmount}`;
 };
 
-// --- Main Account Screen Component ---
 const Account = () => {
+  const [accountData, setAccountData] = useState(null);
+
+  useEffect(() => {
+    fetch('http://localhost:3000/account') // adjust if deployed
+      .then((res) => res.json())
+      .then((data) => setAccountData(data))
+      .catch((err) => console.error(err));
+  }, []);
+
+  if (!accountData) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
+        <Text style={{ color: 'white', textAlign: 'center', marginTop: 40 }}>
+          Loading account data...
+        </Text>
+      </SafeAreaView>
+    );
+  }
+  
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
-
 
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         {/* Current Trover Points */}
         <View style={styles.pointsSection}>
           <Text style={styles.currentPointsText}>
-            {accountData.currentTroverPoints.toLocaleString('en-US', {
-                              minimumFractionDigits: 2,
+            {accountData.current_trover_points.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
             <Icon name="star" size={24} color="#61AFEF" style={styles.starIcon} />
@@ -78,7 +60,7 @@ const Account = () => {
           <Text style={styles.pointsSubtitle}>Current Trover Points</Text>
         </View>
 
-        {/* Action Buttons: Top Up & Send */}
+        {/* Action Buttons */}
         <View style={styles.buttonsRow}>
           <TouchableOpacity style={styles.actionButton} onPress={() => console.log('Top Up')}>
             <Icon name="plus" size={20} color="white" />
@@ -90,21 +72,21 @@ const Account = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Summary Cards: Total Transaction & Total Spend Points */}
+        {/* Summary Cards */}
         <View style={styles.summaryCardsRow}>
           <View style={styles.summaryCard}>
             <Icon name="store-outline" size={28} color="#C4C4C4" style={{ marginBottom: 10 }} />
-            <Text style={styles.summaryValue}>{accountData.totalTransactions}</Text>
-            <Text style={styles.summaryLabel}>Total Transaction</Text>
+            <Text style={styles.summaryValue}>{accountData.total_transactions}</Text>
+            <Text style={styles.summaryLabel}>Total Transactions</Text>
           </View>
           <View style={styles.summaryCard}>
             <Icon name="chart-line" size={28} color="#4CAF50" style={{ marginBottom: 10 }} />
-            <Text style={styles.summaryValue}>{accountData.totalSpendPoints}</Text>
-            <Text style={styles.summaryLabel}>Total spend points</Text>
+            <Text style={styles.summaryValue}>{accountData.total_spend_points}</Text>
+            <Text style={styles.summaryLabel}>Total Spend Points</Text>
           </View>
         </View>
 
-        {/* Recent Transactions Section */}
+        {/* Recent Transactions */}
         <View style={styles.transactionsSection}>
           <View style={styles.transactionsHeader}>
             <Text style={styles.transactionsTitle}>Recent Transactions</Text>
@@ -113,10 +95,14 @@ const Account = () => {
             </TouchableOpacity>
           </View>
 
-          {accountData.recentTransactions.map((transaction) => (
-                        <TouchableOpacity key={transaction.id} style={styles.transactionItem} onPress={() => console.log('Transaction tapped:', transaction.id)}>
-              <View style={[styles.transactionIconContainer, { borderColor: transaction.iconColor }]}>
-                <Icon name={transaction.icon} size={20} color={transaction.iconColor} />
+          {accountData.recent_transactions.map((transaction) => (
+            <TouchableOpacity
+              key={transaction.id}
+              style={styles.transactionItem}
+              onPress={() => console.log('Transaction tapped:', transaction.id)}
+            >
+              <View style={[styles.transactionIconContainer, { borderColor: transaction.icon_color }]}>
+                <Icon name={transaction.icon} size={20} color={transaction.icon_color} />
               </View>
               <View style={styles.transactionDetails}>
                 <Text style={styles.transactionTitle}>{transaction.title}</Text>
@@ -126,7 +112,7 @@ const Account = () => {
                 <Text
                   style={[
                     styles.transactionAmount,
-                    { color: transaction.amount >= 0 ? '#4CAF50' : '#FF5C5C' }, // Green for positive, Red for negative
+                    { color: transaction.amount >= 0 ? '#4CAF50' : '#FF5C5C' },
                   ]}
                 >
                   {formatAmount(transaction.amount)}
