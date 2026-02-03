@@ -301,10 +301,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 30,
     elevation: 5,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
+    boxShadow: '0 4px 5px rgba(0, 0, 0, 0.3)',
   },
   fabText: {
     color: 'white',

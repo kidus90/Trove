@@ -1,5 +1,5 @@
 class BooksController < ApplicationController
-  before_action :authenticate_user!, only: [:create]
+  before_action :authenticate_user!, only: [:create, :my_books]
 
   def index
     books = Book.all
@@ -18,6 +18,11 @@ class BooksController < ApplicationController
     else
       render json: { errors: book.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  def my_books
+    books = current_user.books
+    render json: books.as_json(include: :owner)
   end
 
   private

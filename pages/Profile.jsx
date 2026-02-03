@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -10,47 +10,100 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-
-const listings = [
-  {
-    id: '1',
-    title: 'The Midnight Library',
-    author: 'Matt Haig',
-    status: 'Available',
-    image: require('../assets/paradox.jpg'),
-    action: 'Edit Listing',
-    actionType: 'edit',
-  },
-  {
-    id: '2',
-    title: 'Klara and the Sun',
-    author: 'Kazuo Ishiguro',
-    status: 'Pending Swap',
-    image: require('../assets/a_million_to_one.jpg'),
-    action: 'View Details',
-    actionType: 'view',
-  },
-  {
-    id: '3',
-    title: 'Klara and the Sun',
-    author: 'Kazuo Ishiguro',
-    status: 'Pending Swap',
-    image: require('../assets/a_million_to_one.jpg'),
-    action: 'View Details',
-    actionType: 'view',
-  },
-];
-
-const user = {
-  name: 'Alex Green',
-  school: 'Northwestern University',
-  rating: 4.8,
-  profilePic: require('../assets/Profilepic.webp'),
-};
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const My_Profile = () => {
   const navigation = useNavigation();
+  const [user, setUser] = useState(null);
+  const [listings, setListings] = useState([]);
+  const [swapHistory, setSwapHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('My Listings');
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) {
+          navigation.navigate('Login');
+          return;
+        }
+
+        // Fetch user info
+        const userResponse = await fetch('http://localhost:3000/me', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        const userData = await userResponse.json();
+        if (userResponse.ok) {
+          setUser({
+            id: userData.id,
+            name: userData.name,
+            school: 'BITS College', // Since email is @bitscollege.edu.et
+            rating: userData.rating || 5.0,
+            profilePic: require('../assets/Profilepic.webp'), // Default pic
+            completedSwapsCount: userData.completed_swaps_count || 0,
+            activeSwapAgreementsCount: userData.active_swap_agreements_count || 0,
+            savedBooksCount: userData.saved_books_count || 0,
+          });
+        }
+
+        // Fetch user's books
+        const booksResponse = await fetch('http://localhost:3000/my_books', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        const booksData = await booksResponse.json();
+        if (booksResponse.ok) {
+          const formattedBooks = booksData.map(book => ({
+            id: book.id.toString(),
+            title: book.title,
+            author: book.author,
+            status: book.status || 'Available',
+            image: book.image_url ? { uri: book.image_url } : require('../assets/paradox.jpg'),
+            action: 'Edit Listing',
+            actionType: 'edit',
+          }));
+          setListings(formattedBooks);
+        }
+
+        // Fetch swap history
+        const swapsResponse = await fetch('http://localhost:3000/my_swaps', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+        const swapsData = await swapsResponse.json();
+        if (swapsResponse.ok) {
+          setSwapHistory(swapsData);
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
+
+  if (!user) {
+    return (
+      <View style={styles.container}>
+        <Text>Please login to view profile</Text>
+      </View>
+    );
+  }
 
   const renderListing = ({ item }) => (
     <View style={styles.listingCard}>
@@ -63,6 +116,38 @@ const My_Profile = () => {
         </TouchableOpacity>
       </View>
       <Image source={item.image} style={styles.bookCover} />
+    </View>
+  );
+
+  const renderSwapHistory = ({ item }) => (
+    <View style={styles.swapCard}>
+      <View style={styles.swapHeader}>
+        <Text style={styles.swapDate}>
+          Completed on {new Date(item.closed_time).toLocaleDateString()}
+        </Text>
+      </View>
+      <View style={styles.booksContainer}>
+        <View style={styles.bookItem}>
+          <Text style={styles.bookLabel}>You gave:</Text>
+          <Text style={styles.bookTitle}>{item.book1.title}</Text>
+          <Text style={styles.bookAuthor}>{item.book1.author}</Text>
+          <Text style={styles.bookCondition}>{item.book1.condition}</Text>
+        </View>
+        <View style={styles.swapIcon}>
+          <Icon name="swap-horizontal" size={24} color="#6492e8ff" />
+        </View>
+        <View style={styles.bookItem}>
+          <Text style={styles.bookLabel}>You received:</Text>
+          <Text style={styles.bookTitle}>{item.book2.title}</Text>
+          <Text style={styles.bookAuthor}>{item.book2.author}</Text>
+          <Text style={styles.bookCondition}>{item.book2.condition}</Text>
+        </View>
+      </View>
+      <View style={styles.partnerInfo}>
+        <Text style={styles.partnerText}>
+          Swapped with: {item.user1.id === user.id ? item.user2.name : item.user1.name}
+        </Text>
+      </View>
     </View>
   );
 
@@ -94,15 +179,15 @@ const My_Profile = () => {
         {/* Stats Row */}
         <View style={styles.statsRow}>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>12</Text>
+            <Text style={styles.statValue}>{user.completedSwapsCount}</Text>
             <Text style={styles.statLabel}>Books Swapped</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>5</Text>
+            <Text style={styles.statValue}>{user.activeSwapAgreementsCount}</Text>
             <Text style={styles.statLabel}>Active Listings</Text>
           </View>
           <View style={styles.statBox}>
-            <Text style={styles.statValue}>21</Text>
+            <Text style={styles.statValue}>{user.savedBooksCount}</Text>
             <Text style={styles.statLabel}>Saved Books</Text>
           </View>
         </View>
@@ -132,6 +217,27 @@ const My_Profile = () => {
               </>
             }
           />
+        )}
+
+        {activeTab === 'Swap History' && (
+          <FlatList
+            data={swapHistory}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={renderSwapHistory}
+            contentContainerStyle={styles.listingsContainer}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No completed swaps yet</Text>
+                <Text style={styles.emptySubtext}>Your swap history will appear here</Text>
+              </View>
+            }
+          />
+        )}
+
+        {activeTab === 'Preferences' && (
+          <View style={styles.preferencesContainer}>
+            <Text style={styles.preferencesText}>Preferences coming soon...</Text>
+          </View>
         )}
       </View>
 
@@ -314,6 +420,74 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 5,
     elevation: 6,
+  },
+  swapCard: {
+    backgroundColor: '#1A202C',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: '#2D3748',
+  },
+  swapHeader: {
+    marginBottom: 12,
+  },
+  swapDate: {
+    color: '#A0AEC0',
+    fontSize: 14,
+  },
+  booksContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  bookItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  bookLabel: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    marginBottom: 4,
+    textTransform: 'uppercase',
+    fontWeight: '600',
+  },
+  swapIcon: {
+    marginHorizontal: 16,
+  },
+  partnerInfo: {
+    borderTopWidth: 1,
+    borderTopColor: '#2D3748',
+    paddingTop: 8,
+  },
+  partnerText: {
+    color: '#CBD5E0',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  emptyText: {
+    color: '#A0AEC0',
+    fontSize: 18,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    color: '#718096',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  preferencesContainer: {
+    alignItems: 'center',
+    paddingVertical: 50,
+  },
+  preferencesText: {
+    color: '#A0AEC0',
+    fontSize: 16,
   },
 });
 
