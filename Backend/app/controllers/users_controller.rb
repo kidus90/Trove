@@ -1,4 +1,6 @@
 class UsersController < ApplicationController
+  before_action :authenticate_user!, only: [:me, :my_swaps]
+
   def create
     user_params_with_username = user_params.merge(username: user_params[:email])
     user = User.new(user_params_with_username)
@@ -7,6 +9,26 @@ class UsersController < ApplicationController
     else
       render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
     end
+  end
+
+  def me
+    render json: current_user.as_json(
+      only: [:id, :name, :email, :rating, :points],
+      methods: [:saved_books_count, :active_swap_agreements_count, :completed_swaps_count]
+    )
+  end
+
+  def my_swaps
+    closed_swaps = current_user.initiated_swap_agreements.where(status: :closed).or(current_user.received_swap_agreements.where(status: :closed)).includes(:book1, :book2, :user1, :user2)
+    render json: closed_swaps.as_json(
+      include: {
+        book1: { only: [:id, :title, :author, :condition] },
+        book2: { only: [:id, :title, :author, :condition] },
+        user1: { only: [:id, :name] },
+        user2: { only: [:id, :name] }
+      },
+      only: [:id, :status, :created_time, :closed_time]
+    )
   end
 
   private

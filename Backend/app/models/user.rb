@@ -5,8 +5,11 @@ class User < ApplicationRecord
   has_many :books, foreign_key: :owner_id, dependent: :destroy
   has_many :saved_books, dependent: :destroy
   has_many :favorites, through: :saved_books, source: :book
+  has_many :swap_actions, dependent: :destroy
   has_many :transactions, dependent: :destroy
   has_one :setting, dependent: :destroy
+  has_many :initiated_swap_agreements, class_name: "SwapAgreement", foreign_key: :user1_id, dependent: :destroy
+  has_many :received_swap_agreements, class_name: "SwapAgreement", foreign_key: :user2_id, dependent: :destroy
 
   # Validations
   validates :name, presence: true
@@ -26,12 +29,17 @@ class User < ApplicationRecord
 
   # Helper method to get count of saved books
   def saved_books_count
-    favorites.count
+    saved_books.count
   end
 
   # Logic for active shared books currently holding
-  def current_active_books
-    books.where(status: :available).count
+  def active_swap_agreements_count
+    initiated_swap_agreements.where(status: :active).count + received_swap_agreements.where(status: :active).count
+  end
+
+  # Logic for completed swaps
+  def completed_swaps_count
+    initiated_swap_agreements.where(status: :closed).count + received_swap_agreements.where(status: :closed).count
   end
 
   def full_name

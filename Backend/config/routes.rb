@@ -18,7 +18,11 @@ Rails.application.routes.draw do
 
   # Users routes for signup
   resources :users, only: [:create]
+  get 'me', to: 'users#me'
+  get 'my_swaps', to: 'users#my_swaps'
 
   # Books routes
   resources :books, only: [:index, :show, :create]
+  get 'my_books', to: 'books#my_books'
+  post 'books/:book_id/swap_action', to: 'books#swap_action'
 end

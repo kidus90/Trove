@@ -1,5 +1,5 @@
 class BooksController < ApplicationController
-  before_action :authenticate_user!, only: [:create]
+  before_action :authenticate_user!, only: [:create, :my_books, :swap_action]
 
   def index
     books = Book.all
@@ -20,7 +20,39 @@ class BooksController < ApplicationController
     end
   end
 
-  def update
+  def my_books
+    books = current_user.books
+    render json: books.as_json(include: :owner)
+  end
+
+  def swap_action
+    book = Book.find(params[:book_id])
+    action_type = params[:action_type]
+
+    # Validate action_type
+    action_type_value = SwapAction.action_types[action_type.to_sym]
+    if action_type_value.nil?
+      render json: { error: 'Invalid action_type' }, status: :bad_request
+      return
+    end
+
+    # Create swap action record
+    swap_action = current_user.swap_actions.create!(
+      book: book,
+      action_type: action_type_value,
+      created_time: Time.current
+    )
+
+    # If action is 'saved', also create saved_book record
+    if action_type == 'saved'
+      current_user.saved_books.find_or_create_by!(book: book)
+    end
+
+    render json: { success: true, swap_action: swap_action }, status: :created
+  rescue ActiveRecord::RecordInvalid => e
+    render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
+  
+   def update
      book = Book.find(params[:id]) 
      if book.update(book_params)
        render json: book, status: :ok 

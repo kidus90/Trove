@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   SafeAreaView,
@@ -8,56 +8,140 @@ import {
   Image,
   TouchableOpacity,
   StatusBar,
+  ActivityIndicator,
 } from "react-native";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Coin from "../components/Coin.js";
 
 const CARD_WIDTH = 300;
 const CARD_IMAGE_WIDTH = 234;
 const CARD_IMAGE_HEIGHT = 360;
 
-const bookData = [
-  {
-    coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
-    userProfilePic: require("../assets/babypic.png"),
-    userName: "Janesmith",
-    distance: "2 mi away",
-    title: "The Midnight Library",
-    author: "Matt Haig",
-    condition: "Like New",
-  },
-  {
-    coverImage: require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg"),
-    userProfilePic: require("../assets/babypic.png"),
-    userName: "banana",
-    distance: "1 mi away",
-    title: "The Midnight Library",
-    author: "Matt Haig",
-    condition: "Used",
-  },
-  {
-    coverImage: require("../assets/a_million_to_one.jpg"),
-    userProfilePic: require("../assets/babypic.png"),
-    userName: "banana",
-    distance: "1 mi away",
-    title: "A Million to One",
-    author: "Angelina anudo",
-    condition: "Used",
-  },
-];
-
 const My_Swap = () => {
+  const [books, setBooks] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const handleNextBook = () => {
-    if (currentIndex < bookData.length) {
-      setCurrentIndex((prevIndex) => prevIndex + 1);
+  useEffect(() => {
+    fetchBooks();
+  }, []);
+
+  const fetchBooks = async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        setError('No authentication token found');
+        setLoading(false);
+        return;
+      }
+
+      const response = await fetch('http://localhost:3000/books', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch books');
+      }
+
+      const data = await response.json();
+      setBooks(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const hasBooksLeft = currentIndex < bookData.length;
-  const currentBook = hasBooksLeft ? bookData[currentIndex] : null;
+  const handleSwapAction = async (actionType) => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      const currentBook = books[currentIndex];
 
+      if (!token || !currentBook) return;
+
+      const response = await fetch(`http://localhost:3000/books/${currentBook.id}/swap_action`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action_type: actionType
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to record action');
+      }
+
+      // Move to next book
+      handleNextBook();
+    } catch (err) {
+      console.error('Error recording swap action:', err);
+      // Still move to next book even if API call fails
+      handleNextBook();
+    }
+  };
+
+  const handleNextBook = () => {
+    if (currentIndex < books.length - 1) {
+      setCurrentIndex((prevIndex) => prevIndex + 1);
+    } else {
+      // No more books
+      setCurrentIndex(books.length);
+    }
+  };
+
+  const hasBooksLeft = currentIndex < books.length;
+  const currentBook = hasBooksLeft ? books[currentIndex] : null;
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#101622" />
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Icon name="book-open-variant" size={24} color="#6492e8ff" />
+            <Text style={styles.headerTitle}>Trove</Text>
+          </View>
+          <View style={styles.headerRight}>
+            <Coin />
+          </View>
+        </View>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#6492e8ff" />
+          <Text style={styles.loadingText}>Loading books...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" backgroundColor="#101622" />
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Icon name="book-open-variant" size={24} color="#6492e8ff" />
+            <Text style={styles.headerTitle}>Trove</Text>
+          </View>
+          <View style={styles.headerRight}>
+            <Coin />
+          </View>
+        </View>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity style={styles.retryButton} onPress={fetchBooks}>
+            <Text style={styles.retryText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#101622" />
@@ -87,7 +171,7 @@ const My_Swap = () => {
 
             <View style={styles.imageWrapper}>
               <Image
-                source={currentBook.coverImage}
+                source={currentBook.image_url ? { uri: currentBook.image_url } : require("../assets/batman-vengeance-of-bane-one-shot-cover-chuck-dixon.jpg")}
                 style={styles.cardImage}
                 resizeMode="cover"
               />
@@ -96,12 +180,12 @@ const My_Swap = () => {
             <View style={styles.userInfoOverlay}>
               <View style={styles.userRow}>
                 <Image
-                  source={currentBook.userProfilePic}
+                  source={require("../assets/babypic.png")}
                   style={styles.userProfilePic}
                 />
                 <View style={styles.userInfoText}>
-                  <Text style={styles.userName}>{currentBook.userName}</Text>
-                  <Text style={styles.userDistance}>• {currentBook.distance}</Text>
+                  <Text style={styles.userName}>{currentBook.owner?.name || 'Unknown User'}</Text>
+                  <Text style={styles.userDistance}>• Available</Text>
                 </View>
               </View>
               <View style={styles.bookOverlayDetails}>
@@ -112,13 +196,19 @@ const My_Swap = () => {
           </View>
 
           <TouchableOpacity style={styles.conditionTag}>
-            <Text style={styles.conditionText}>{currentBook.condition}</Text>
+            <Text style={styles.conditionText}>
+              {currentBook.condition === 0 ? 'Poor' : 
+               currentBook.condition === 1 ? 'Fair' : 
+               currentBook.condition === 2 ? 'Good' : 
+               currentBook.condition === 3 ? 'Very Good' : 
+               currentBook.condition === 4 ? 'Like New' : 'Unknown'}
+            </Text>
           </TouchableOpacity>
 
           <View style={styles.actionButtonsContainer}>
             <TouchableOpacity
               style={[styles.actionButton, styles.actionButtonRed]}
-              onPress={handleNextBook}
+              onPress={() => handleSwapAction('dislike')}
             >
               <Icon name="close" size={24} color="white" />
             </TouchableOpacity>
@@ -128,13 +218,13 @@ const My_Swap = () => {
                 styles.actionButtonBlue,
                 styles.actionButtonLarge,
               ]}
-              onPress={handleNextBook}
+              onPress={() => handleSwapAction('like')}
             >
               <Icon name="heart-outline" size={32} color="white" />
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionButton, styles.actionButtonYellow]}
-              onPress={handleNextBook}
+              onPress={() => handleSwapAction('saved')}
             >
               <Icon name="star-outline" size={24} color="white" />
             </TouchableOpacity>
@@ -182,10 +272,7 @@ const styles = StyleSheet.create({
     width: CARD_WIDTH,
     height: 452,
     overflow: "visible",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
+    boxShadow: "0px 5px 10px rgba(0, 0, 0, 0.3)",
     elevation: 10,
     marginTop: 15,
     alignItems: "center",
@@ -203,11 +290,8 @@ const styles = StyleSheet.create({
   imageWrapper: {
     backgroundColor: "#fff",
     borderRadius: 15,
-    shadowColor: "#fff",
-    shadowOffset: { width: 0, height: 0 },
+    boxShadow: "0px 0px 10px rgba(255, 255, 255, 0.2)",
     alignItems: "center",
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
     marginTop: 20,
     elevation: 8,
   },
@@ -301,10 +385,7 @@ const styles = StyleSheet.create({
     borderRadius: 99,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.2,
-    shadowRadius: 5,
+    boxShadow: "0px 3px 5px rgba(0, 0, 0, 0.2)",
     elevation: 5,
   },
   actionButtonRed: {
@@ -320,6 +401,39 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  loadingText: {
+    color: "#E0E0E0",
+    fontSize: 18,
+    marginTop: 10,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 20,
+  },
+  errorText: {
+    color: "#FF5C5C",
+    fontSize: 16,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  retryButton: {
+    backgroundColor: "#6492e8ff",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  retryText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "bold",
   },
   noBooksContainer: {
     flex: 1,
