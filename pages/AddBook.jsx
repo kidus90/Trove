@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { ArrowLeft, Camera, ChevronRight, Star, ThumbsUp, Gem } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width } = Dimensions.get('window');
 
@@ -18,6 +19,7 @@ const ListBookScreen = () => {
   const navigation = useNavigation();
   const [selectedGenre, setSelectedGenre] = useState('Fiction');
   const [selectedCondition, setSelectedCondition] = useState('Good');
+  const [imageURL, setImageURL] = useState('');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [year, setYear] = useState('');
@@ -27,21 +29,44 @@ const ListBookScreen = () => {
   const genres = ['Fiction', 'Textbook', 'Sci-Fi', 'History', 'Fantasy'];
 
   const handleSubmit = async () => {
+    const genreMap = {
+      'Fiction': 'fiction',
+      'Textbook': 'non_fiction',
+      'Sci-Fi': 'sci_fi',
+      'History': 'biography',
+      'Fantasy': 'fantasy'
+    };
+
+    const conditionMap = {
+      'New': 'brand_new',
+      'Good': 'used',
+      'Fair': 'fair'
+    };
+
     try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        alert('Please login first');
+        navigation.navigate('Login');
+        return;
+      }
+
       const response = await fetch('http://localhost:3000/books', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
           book: {
             title,
             author,
             year: parseInt(year),
-            genre: selectedGenre.toLowerCase().replace('-', '_'),
-            condition: selectedCondition.toLowerCase().replace(' ', '_'),
+            genre: genreMap[selectedGenre] || 'fiction',
+            condition: conditionMap[selectedCondition] || 'used',
             price: parseFloat(price),
+            description,
+            image_url: imageURL,
           },
         }),
       });
@@ -71,13 +96,11 @@ const ListBookScreen = () => {
       <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
         
         {/* --- ADD BOOK COVER --- */}
-        <TouchableOpacity style={styles.uploadMain}>
-          <View style={styles.cameraCircle}>
-            <Camera color="#3b82f6" size={28} />
-          </View>
-          <Text style={styles.uploadTitle}>Add Book Cover</Text>
-          <Text style={styles.uploadSub}>Tap here to upload a photo</Text>
-        </TouchableOpacity>
+        <View style={styles.inputGroup}>
+          <Text style={styles.label}>ADD BOOK COVER</Text>
+          <TextInput style={styles.input} placeholderTextColor="#64748b" placeholder="Enter the URL of the book cover " value={imageURL} onChangeText={setImageURL} />
+        </View>
+        
 
         {/* --- FORM FIELDS --- */}
         <View style={styles.inputGroup}>
