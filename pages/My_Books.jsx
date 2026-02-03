@@ -12,25 +12,83 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Coin from '../components/Coin';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
   const [searchText, setSearchText] = useState('');
-  const [books, setBooks] = useState([]);   // all books from API
+  const [books, setBooks] = useState([]);   // all swaps mapped to "my books"
   const [filteredBooks, setFilteredBooks] = useState([]);
   const navigation = useNavigation();
   const searchRef = useRef(null);
 
-  // Fetch books from Rails API
+  // Fetch swap agreements for the current user and map them into "my books"
   useEffect(() => {
-    fetch('http://localhost:3000/books')   // adjust URL if deployed
-      .then((res) => res.json())
-      .then((data) => {
-        setBooks(data);
-        setFilteredBooks(data);
-      })
-      .catch((err) => console.error(err));
+    const fetchSwaps = async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) return;
+
+        // Get current user and their swap agreements
+        const [meRes, swapsRes] = await Promise.all([
+          fetch('http://localhost:3000/me', {
+            headers: { 'Authorization': `Bearer ${token}` },
+          }),
+          fetch('http://localhost:3000/my_swaps', {
+            headers: { 'Authorization': `Bearer ${token}` },
+          }),
+        ]);
+
+        const meData = await meRes.json();
+        if (!meRes.ok) throw new Error('Failed to load user');
+
+        const swapsData = await swapsRes.json();
+        if (!swapsRes.ok) throw new Error('Failed to load swaps');
+
+        // Map swap agreements into a "my books" style list with both books
+        const mapped = swapsData.map((swap) => {
+          const isUser1 = swap.user1.id === meData.id;
+          const myBook = isUser1 ? swap.book1 : swap.book2;
+          const otherBook = isUser1 ? swap.book2 : swap.book1;
+          const otherUser = isUser1 ? swap.user2 : swap.user1;
+
+          let statusLabel = 'Pending';
+          if (swap.status === 'active') statusLabel = 'In Progress';
+          if (swap.status === 'closed') statusLabel = 'Completed';
+
+          return {
+            id: swap.id,
+            // Use other user's book for filtering and display
+            title: otherBook.title,
+            author: otherBook.author,
+            status: statusLabel,
+            owner: { username: otherUser.name },
+            cover: otherBook.image_url, // may be undefined; fallback handled in render
+            myBookTitle: myBook.title,
+            myBookAuthor: myBook.author,
+            otherBookTitle: otherBook.title,
+            otherBookAuthor: otherBook.author,
+            otherUserName: otherUser.name,
+            // Other book object for Details page (BookDetail will fetch full details by ID)
+            otherBookData: {
+              id: otherBook.id,
+              title: otherBook.title,
+              author: otherBook.author,
+              owner: { username: otherUser.name },
+              status: statusLabel,
+            },
+          };
+        });
+
+        setBooks(mapped);
+        setFilteredBooks(mapped);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchSwaps();
   }, []);
 
   // Filter books by tab + search
@@ -99,12 +157,20 @@ const My_Books = () => {
               <Image source={{ uri: item.cover || 'https://picsum.photos/90/130' }} style={styles.bookCover} />
               <View style={styles.cardDetails}>
                 <Text style={styles.statusText}>{item.status}</Text>
-                <Text style={styles.bookTitle}>{item.title}</Text>
-                <Text style={styles.authorText}>{item.author}</Text>
-                <Text style={styles.partnerText}>Owner: {item.owner?.username || 'Unknown'}</Text>
+                <Text style={styles.sectionLabel}>Swapping For</Text>
+                <Text style={styles.bookTitle}>{item.otherBookTitle}</Text>
+                <Text style={styles.authorText}>{item.otherBookAuthor}</Text>
+                <Text style={styles.partnerText}>
+                  Owner: {item.otherUserName || item.owner?.username || 'Unknown'}
+                </Text>
+
+                <Text style={[styles.sectionLabel, { marginTop: 8 }]}>Your Book</Text>
+                <Text style={styles.partnerText}>
+                  {item.myBookTitle} by {item.myBookAuthor}
+                </Text>
                 <TouchableOpacity
                   style={styles.detailsButton}
-                  onPress={() => navigation.navigate('Details', { book: item })}
+                  onPress={() => navigation.navigate('Details', { book: item.otherBookData })}
                 >
                   <Text style={styles.detailsButtonText}>View Details</Text>
                 </TouchableOpacity>
@@ -220,6 +286,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginTop: 4,
     marginBottom: 10,
+  },
+  sectionLabel: {
+    color: '#9CA3AF',
+    fontSize: 12,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   detailsButton: {
     backgroundColor: '#334155',

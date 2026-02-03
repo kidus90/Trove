@@ -123,4 +123,77 @@ RSpec.describe SwapAction, type: :model do
       expect(swap_action.book).to be_persisted
     end
   end
+
+  context "matching system" do
+    let(:user_a) { create(:user) }
+    let(:user_b) { create(:user) }
+    let(:book_a) { create(:book, owner: user_a) }
+    let(:book_b) { create(:book, owner: user_b) }
+
+    it "creates a pending swap_agreement on mutual like" do
+      create(:swap_action, user: user_a, book: book_b, action_type: :like)
+
+      expect {
+        create(:swap_action, user: user_b, book: book_a, action_type: :like)
+      }.to change(SwapAgreement, :count).by(1)
+
+      agreement = SwapAgreement.last
+      expect(agreement.status).to eq("pending")
+      expect([agreement.user1, agreement.user2]).to match_array([user_a, user_b])
+      expect([agreement.book1, agreement.book2]).to match_array([book_a, book_b])
+    end
+
+    it "does not create a swap_agreement without mutual like" do
+      expect {
+        create(:swap_action, user: user_a, book: book_b, action_type: :like)
+      }.not_to change(SwapAgreement, :count)
+    end
+
+    it "does not create duplicate swap_agreements for repeated likes" do
+      create(:swap_action, user: user_a, book: book_b, action_type: :like)
+
+      expect {
+        create(:swap_action, user: user_b, book: book_a, action_type: :like)
+      }.to change(SwapAgreement, :count).by(1)
+
+      expect {
+        create(:swap_action, user: user_a, book: book_b, action_type: :like)
+      }.not_to change(SwapAgreement, :count)
+    end
+
+    it "sets matched_swap_agreement on the triggering like" do
+      create(:swap_action, user: user_a, book: book_b, action_type: :like)
+
+      triggering_like = create(:swap_action, user: user_b, book: book_a, action_type: :like)
+
+      expect(triggering_like.matched_swap_agreement).to be_present
+      agreement = triggering_like.matched_swap_agreement
+
+      expect(agreement).to be_persisted
+      expect(agreement.status).to eq("pending")
+      expect([agreement.user1, agreement.user2]).to match_array([user_a, user_b])
+      expect([agreement.book1, agreement.book2]).to match_array([book_a, book_b])
+      expect(agreement.created_time).to be_within(5.seconds).of(Time.current)
+    end
+
+    it "does not create a swap_agreement when a user likes their own book" do
+      own_book = create(:book, owner: user_a)
+
+      expect {
+        create(:swap_action, user: user_a, book: own_book, action_type: :like)
+      }.not_to change(SwapAgreement, :count)
+    end
+
+    it "only runs matching logic for like actions" do
+      create(:swap_action, user: user_a, book: book_b, action_type: :dislike)
+      create(:swap_action, user: user_b, book: book_a, action_type: :dislike)
+
+      expect(SwapAgreement.count).to eq(0)
+
+      create(:swap_action, user: user_a, book: book_b, action_type: :saved)
+      create(:swap_action, user: user_b, book: book_a, action_type: :saved)
+
+      expect(SwapAgreement.count).to eq(0)
+    end
+  end
 end
