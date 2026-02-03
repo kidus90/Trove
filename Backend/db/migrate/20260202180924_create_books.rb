@@ -1,7 +1,7 @@
 class CreateBooks < ActiveRecord::Migration[8.0]
   def change
     create_table :books do |t|
-      t.references :owner, null: false, foreign_key: { rato_table: :users }
+      t.references :owner, null: false, foreign_key: { to_table: :users }
       t.string :title
       t.string :author
       t.integer :year

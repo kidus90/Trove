@@ -11,4 +11,14 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # Sessions routes for login
+  post 'login', to: 'sessions#create'
+  delete 'logout', to: 'sessions#destroy'
+
+  # Users routes for signup
+  resources :users, only: [:create]
+
+  # Books routes
+  resources :books, only: [:index, :show, :create]
 end

@@ -24,7 +24,7 @@ const colors = {
 };
 
 // --- Mock Data ---
-const books = [
+const mockBooks = [
   { id: 1, title: 'The Midnight Library', author: 'Matt Haig', distance: '1.2 miles away', desc: 'Between life and death there is a library, and within that library, the shelves go on forever.' },
   { id: 2, title: 'Project Hail Mary', author: 'Andy Weir', distance: '2.5 miles away', desc: 'Ryland Grace is the sole survivor on a desperate, last-chance mission—and if he fails, humanity and the earth itself will perish.' },
   { id: 3, title: 'Dune', author: 'Frank Herbert', distance: '0.8 miles away', desc: 'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family.' },
@@ -33,6 +33,7 @@ const books = [
 
 // --- Main Component ---
 export default function ExploreApp({ route }) {
+  const [books, setBooks] = useState(mockBooks); // Start with mock, replace with fetched
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
@@ -40,8 +41,28 @@ export default function ExploreApp({ route }) {
   const searchRef = useRef(null);
 
   useEffect(() => {
+    const fetchBooks = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/books');
+        const data = await response.json();
+        if (response.ok) {
+          // Map backend data to frontend format
+          const mappedBooks = data.map(book => ({
+            id: book.id,
+            title: book.title,
+            author: book.author,
+            distance: 'Nearby', // Placeholder
+            desc: book.summary || 'No description',
+          }));
+          setBooks(mappedBooks);
+        }
+      } catch (error) {
+        console.error('Failed to fetch books:', error);
+      }
+    };
+    fetchBooks();
+
     if (route && route.params && route.params.focusSearch) {
-      // small timeout to ensure the screen is focused and input is mounted
       const t = setTimeout(() => searchRef.current && searchRef.current.focus && searchRef.current.focus(), 250);
       return () => clearTimeout(t);
     }

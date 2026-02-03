@@ -9,15 +9,41 @@ import {
   StatusBar,
   Alert, // Using Alert for a simple user notification
 } from 'react-native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 const TermsAndConditionsScreen = () => {
+  const navigation = useNavigation();
+  const route = useRoute();
+  const { name, email, password, password_confirmation } = route.params || {};
   const [isAgreed, setIsAgreed] = useState(false);
 
-  const handleAcceptContinue = () => {
+  const handleAcceptContinue = async () => {
     if (isAgreed) {
-      // In a real app, you would navigate to the next screen here
-      console.log('User accepted Terms & Conditions and is continuing...');
-      Alert.alert('Success', 'Terms accepted! Proceeding...');
+      try {
+        const response = await fetch('http://localhost:3000/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            user: {
+              name: name,
+              email: email,
+              password: password,
+              password_confirmation: password_confirmation,
+            },
+          }),
+        });
+        const data = await response.json();
+        if (response.ok) {
+          Alert.alert('Success', 'Account created successfully!');
+          navigation.navigate("Login");
+        } else {
+          Alert.alert('Error', data.errors.join(', '));
+        }
+      } catch (error) {
+        Alert.alert('Error', 'Network error');
+      }
     } else {
       Alert.alert('Agreement Required', 'Please agree to the Terms of Service and Privacy Policy to continue.');
     }
@@ -104,7 +130,7 @@ const TermsAndConditionsScreen = () => {
             style={[styles.buttonBase, styles.acceptButton, !isAgreed && styles.acceptButtonDisabled]}
             onPress={handleAcceptContinue}
           >
-            <Text style={styles.acceptButtonText}>Accept & Continue</Text>
+            <Text style={styles.acceptButtonText}>Continue</Text>
             <Text style={styles.acceptButtonArrow}>→</Text>
           </TouchableOpacity>
         </View>

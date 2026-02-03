@@ -1,9 +1,30 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView } from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
 export default function SettingsScreen() {
+  const navigation = useNavigation();
   const [pushNotifications, setPushNotifications] = React.useState(true);
   const [darkMode, setDarkMode] = React.useState(true);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/logout', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+
+        },
+      });
+      if (response.ok) {
+        navigation.navigate("Login");
+      } else {
+        alert("Logout failed");
+      }
+    } catch (error) {
+      alert("Network error");
+    }
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -62,7 +83,7 @@ export default function SettingsScreen() {
       </View>
 
       {/* Log Out Button */}
-      <TouchableOpacity style={styles.logoutButton}>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
         <Text style={styles.logoutText}>Log Out</Text>
       </TouchableOpacity>
 
