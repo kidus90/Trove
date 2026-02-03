@@ -51,17 +51,18 @@ class BooksController < ApplicationController
     render json: { success: true, swap_action: swap_action }, status: :created
   rescue ActiveRecord::RecordInvalid => e
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
-  
-   def update
-     book = Book.find(params[:id]) 
-     if book.update(book_params)
-       render json: book, status: :ok 
-      else 
-        render json: { errors: book.errors.full_messages }, status: :unprocessable_entity 
-      end 
   end
 
-  private
+  def update
+    book = Book.find(params[:id]) 
+    if book.update(book_params)
+      render json: book, status: :ok 
+    else 
+      render json: { errors: book.errors.full_messages }, status: :unprocessable_entity 
+    end 
+  end
+
+private
 
   def book_params
     params.require(:book).permit(:title, :author, :year, :genre, :condition, :price, :description, :image_url)
