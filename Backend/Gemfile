@@ -17,6 +17,12 @@ gem "stimulus-rails"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
+# JWT for token authentication
+gem 'jwt'
+
+# CORS for cross-origin requests
+gem 'rack-cors'
+
 # Backend/Gemfile
 gem "bcrypt", "~> 3.1.7"
 

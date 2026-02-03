@@ -19,7 +19,7 @@ export default function SignUpScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const Navigation=useNavigation();
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
     if (!email.endsWith("@bitscollege.edu.et")) {
       alert("Please use your bitscollege.edu.et email for verification.");
       return;
@@ -28,7 +28,31 @@ export default function SignUpScreen() {
       alert("Passwords do not match.");
       return;
     }
-    alert("Account created successfully!");
+    try {
+      const response = await fetch('http://localhost:3000/users', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user: {
+            name: fullName,
+            email: email,
+            password: password,
+            password_confirmation: confirmPassword,
+          },
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        alert("Account created successfully!");
+        Navigation.navigate("Login");
+      } else {
+        alert(data.errors.join(', '));
+      }
+    } catch (error) {
+      alert("Network error");
+    }
   };
 
   return (
@@ -112,7 +136,12 @@ export default function SignUpScreen() {
       </Text>
 
       {/* Create Account Button */}
-      <TouchableOpacity style={styles.button} onPress={()=>Navigation.navigate("Terms")}>
+      <TouchableOpacity style={styles.button} onPress={() => Navigation.navigate("Terms", {
+        name: fullName,
+        email: email,
+        password: password,
+        password_confirmation: confirmPassword
+      })}>
         <Text style={styles.buttonText}>Create Account</Text>
       </TouchableOpacity>
 

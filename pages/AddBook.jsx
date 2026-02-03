@@ -18,8 +18,44 @@ const ListBookScreen = () => {
   const navigation = useNavigation();
   const [selectedGenre, setSelectedGenre] = useState('Fiction');
   const [selectedCondition, setSelectedCondition] = useState('Good');
+  const [title, setTitle] = useState('');
+  const [author, setAuthor] = useState('');
+  const [year, setYear] = useState('');
+  const [price, setPrice] = useState('');
+  const [description, setDescription] = useState('');
 
   const genres = ['Fiction', 'Textbook', 'Sci-Fi', 'History', 'Fantasy'];
+
+  const handleSubmit = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/books', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+
+        },
+        body: JSON.stringify({
+          book: {
+            title,
+            author,
+            year: parseInt(year),
+            genre: selectedGenre.toLowerCase().replace('-', '_'),
+            condition: selectedCondition.toLowerCase().replace(' ', '_'),
+            price: parseFloat(price),
+          },
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        alert('Book added successfully!');
+        navigation.goBack();
+      } else {
+        alert(data.errors.join(', '));
+      }
+    } catch (error) {
+      alert('Network error');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -46,12 +82,12 @@ const ListBookScreen = () => {
         {/* --- FORM FIELDS --- */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Book Title</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" />
+          <TextInput style={styles.input} placeholderTextColor="#64748b" value={title} onChangeText={setTitle} />
         </View>
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Author</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" />
+          <TextInput style={styles.input} placeholderTextColor="#64748b" value={author} onChangeText={setAuthor} />
         </View>
 
         {/* --- ROW FIELDS (EDITION & YEAR) --- */}
@@ -62,7 +98,7 @@ const ListBookScreen = () => {
           </View>
           <View style={[styles.inputGroup, { flex: 1, marginLeft: 10 }]}>
             <Text style={styles.label}>Year</Text>
-            <TextInput style={styles.input} placeholderTextColor="#64748b" />
+            <TextInput style={styles.input} placeholderTextColor="#64748b" value={year} onChangeText={setYear} keyboardType="numeric" />
           </View>
         </View>
 
@@ -117,7 +153,7 @@ const ListBookScreen = () => {
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Price</Text>
-          <TextInput style={styles.input} placeholderTextColor="#64748b" keyboardType="numeric" />
+          <TextInput style={styles.input} placeholderTextColor="#64748b" keyboardType="numeric" value={price} onChangeText={setPrice} />
         </View>
 
         <View style={styles.inputGroup}>
@@ -127,11 +163,13 @@ const ListBookScreen = () => {
             multiline 
             numberOfLines={4} 
             placeholderTextColor="#64748b" 
+            value={description}
+            onChangeText={setDescription}
           />
         </View>
 
         {/* --- SUBMIT BUTTON --- */}
-        <TouchableOpacity style={styles.submitBtn}>
+        <TouchableOpacity style={styles.submitBtn} onPress={handleSubmit}>
           <Text style={styles.submitBtnText}>Add to Trove</Text>
           <ChevronRight color="#fff" size={20} />
         </TouchableOpacity>

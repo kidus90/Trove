@@ -11,20 +11,29 @@ import { useNavigation } from "@react-navigation/native";
 
 export default function LoginScreen() {
 
-  const user = [
-    { email: "Heaven.addis@bitscollege.edu.et", password: "0000" },
-    { email: "kidus.amare@bitscollege.edu.et", password: "1111" }, 
-    { email: "dagim.adgolign@bitscollege.edu.et", password: "1234" },
-    { email: "admin", password: "0000" }
-  ];
-
   const navigation = useNavigation();
-  const handleLogin = (email, password) => {
-    const currentUser = user.find(u => u.email === email && u.password === password);
-    if (currentUser) {
-      navigation.navigate("MainTabs", { screen: "My Swap" });
-    } else {
-      alert("Invalid email or password");
+  const handleLogin = async (email, password) => {
+    try {
+      const response = await fetch('http://localhost:3000/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        // Assuming we store user data or token here
+        // For now, just navigate
+        navigation.navigate("MainTabs", { screen: "My Swap" });
+      } else {
+        alert(data.error || "Login failed");
+      }
+    } catch (error) {
+      alert("Network error");
     }
   };
 
