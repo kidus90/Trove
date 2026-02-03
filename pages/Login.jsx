@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function LoginScreen() {
 
@@ -26,8 +27,8 @@ export default function LoginScreen() {
       });
       const data = await response.json();
       if (response.ok) {
-        // Assuming we store user data or token here
-        // For now, just navigate
+        // Store token
+        await AsyncStorage.setItem('userToken', data.token);
         navigation.navigate("MainTabs", { screen: "My Swap" });
       } else {
         alert(data.error || "Login failed");

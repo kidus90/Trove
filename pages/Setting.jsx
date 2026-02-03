@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function SettingsScreen() {
   const navigation = useNavigation();
@@ -9,14 +10,16 @@ export default function SettingsScreen() {
 
   const handleLogout = async () => {
     try {
+      const token = await AsyncStorage.getItem('userToken');
       const response = await fetch('http://localhost:3000/logout', {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-
+          'Authorization': `Bearer ${token}`,
         },
       });
       if (response.ok) {
+        await AsyncStorage.removeItem('userToken');
         navigation.navigate("Login");
       } else {
         alert("Logout failed");

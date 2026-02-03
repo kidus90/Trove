@@ -1,4 +1,6 @@
 class BooksController < ApplicationController
+  before_action :authenticate_user!, only: [:create]
+
   def index
     books = Book.all
     render json: books.as_json(include: :owner)
@@ -21,12 +23,6 @@ class BooksController < ApplicationController
   private
 
   def book_params
-    params.require(:book).permit(:title, :author, :description, :genre, :condition, :status)
-  end
-
-  def current_user
-    # For now, assume authenticated user, perhaps from session or token
-    # This needs implementation based on auth
-    User.first # Placeholder
+    params.require(:book).permit(:title, :author, :year, :genre, :condition, :price, :description, :image_url)
   end
 end
