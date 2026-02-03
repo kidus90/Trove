@@ -14,79 +14,28 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Coin from '../components/Coin';
 import { useNavigation } from '@react-navigation/native';
 
-const pendingBooks = [
-  {
-    id: '1',
-    title: 'Memory',
-    author: 'Angelina Anudo',
-    status: 'Awaiting Confirmation',
-    partner: '@booklover88',
-    cover: 'https://d1csarkz8obe9u.cloudfront.net/posterpreviews/contemporary-fiction-night-time-book-cover-design-template-1be47835c3058eb42211574e0c4ed8bf_screen.jpg?ts=1734004864',
-  },
-  {
-    id: '2',
-    title: 'Atomic Habits',
-    author: 'James Clear',
-    status: 'Awaiting Approval',
-    partner: '@jenreads',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/818PnYus11L._AC_UL600_SR600,600_.jpg',
-  },
-];
-
-const inProgressBooks = [
-  {
-    id: '3',
-    title: 'The Midnight Library',
-    author: 'Matt Haig',
-    status: 'Reading in Progress',
-    partner: '@nightowlreader',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/81vpsIs58WL.jpg',
-  },
-  {
-    id: '4',
-    title: 'Educated',
-    author: 'Tara Westover',
-    status: 'Currently Reading',
-    partner: '@lifelonglearner',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/91uwocAMtSL.jpg',
-  },
-];
-
-const completedBooks = [
-  {
-    id: '5',
-    title: 'The Alchemist',
-    author: 'Paulo Coelho',
-    status: 'Completed',
-    partner: '@dreamchaser',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/71aFt4+OTOL.jpg',
-  },
-  {
-    id: '6',
-    title: 'Becoming',
-    author: 'Michelle Obama',
-    status: 'Finished',
-    partner: '@inspiredreader',
-    cover: 'https://images-na.ssl-images-amazon.com/images/I/81h2gWPTYJL.jpg',
-  },
-];
-
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
   const [searchText, setSearchText] = useState('');
-  const [filteredBooks, setFilteredBooks] = useState(pendingBooks);
+  const [books, setBooks] = useState([]);   // all books from API
+  const [filteredBooks, setFilteredBooks] = useState([]);
   const navigation = useNavigation();
   const searchRef = useRef(null);
 
+  // Fetch books from Rails API
   useEffect(() => {
-    let sourceBooks = [];
-    if (activeTab === 'Pending') {
-      sourceBooks = pendingBooks;
-    } else if (activeTab === 'In Progress') {
-      sourceBooks = inProgressBooks;
-    } else if (activeTab === 'Completed') {
-      sourceBooks = completedBooks;
-    }
+    fetch('http://localhost:3000/books')   // adjust URL if deployed
+      .then((res) => res.json())
+      .then((data) => {
+        setBooks(data);
+        setFilteredBooks(data);
+      })
+      .catch((err) => console.error(err));
+  }, []);
+
+  // Filter books by tab + search
+  useEffect(() => {
+    let sourceBooks = books.filter((book) => book.status === activeTab);
 
     if (searchText.trim() !== '') {
       const results = sourceBooks.filter(
@@ -98,14 +47,7 @@ const My_Books = () => {
     } else {
       setFilteredBooks(sourceBooks);
     }
-  }, [activeTab, searchText]);
-
-  const handleFindBook = () => {
-    if (searchText.trim() === '') {
-      alert('Please enter a search term');
-      return;
-    }
-  };
+  }, [activeTab, searchText, books]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -154,12 +96,12 @@ const My_Books = () => {
         {filteredBooks.length > 0 ? (
           filteredBooks.map((item) => (
             <View key={item.id} style={styles.card}>
-              <Image source={{ uri: item.cover }} style={styles.bookCover} />
+              <Image source={{ uri: item.cover || 'https://via.placeholder.com/90x130' }} style={styles.bookCover} />
               <View style={styles.cardDetails}>
                 <Text style={styles.statusText}>{item.status}</Text>
                 <Text style={styles.bookTitle}>{item.title}</Text>
                 <Text style={styles.authorText}>{item.author}</Text>
-                <Text style={styles.partnerText}>With {item.partner}</Text>
+                <Text style={styles.partnerText}>Owner: {item.owner?.username || 'Unknown'}</Text>
                 <TouchableOpacity
                   style={styles.detailsButton}
                   onPress={() => navigation.navigate('Details', { book: item })}
@@ -178,6 +120,7 @@ const My_Books = () => {
     </SafeAreaView>
   );
 };
+
 
 
 const styles = StyleSheet.create({
