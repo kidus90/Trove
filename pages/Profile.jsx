@@ -31,7 +31,7 @@ const My_Profile = () => {
     try {
       const token = await AsyncStorage.getItem('userToken');
       if (!token) {
-        navigation.navigate('Login');y
+        navigation.navigate('Login');
         return;
       }
 
@@ -63,7 +63,7 @@ const My_Profile = () => {
           name: userData.name,
           school: 'BITS College', // Since email is @bitscollege.edu.et
           rating: userData.rating || 5.0,
-          profilePic: require('../assets/Profilepic.webp'), // Default pic
+          profilePic: userData.profile_pic && userData.profile_pic.length > 0 ? { uri: userData.profile_pic } : require('../assets/Profilepic.webp'),
           completedSwapsCount: userData.completed_swaps_count || 0,
           activeSwapAgreementsCount: userData.active_swap_agreements_count || 0,
           savedBooksCount: userData.saved_books_count || 0,
