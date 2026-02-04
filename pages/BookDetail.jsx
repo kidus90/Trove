@@ -25,7 +25,13 @@ export default function BookDetail({ route, navigation }) {
   const handleExchange = () => {
     const agreementStatus = swapAgreement?.status || book?.status;
     if (agreementStatus === 'active') {
-      navigation.navigate('ExchangeClosed', { swapAgreement });
+      // Pass swapAgreementId and book/user details to ExchangeClosed
+      const params = {
+        swapAgreementId: swapAgreement?.id || null,
+        swappedBook: book,
+        otherUser: book.owner || { name: swapAgreement?.user2?.name || swapAgreement?.user2?.username },
+      };
+      navigation.navigate('ExchangeClosed', params);
     } else {
       navigation.navigate('Exchange', {
         swapAgreement: swapAgreement,

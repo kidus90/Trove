@@ -94,13 +94,10 @@ const Exchange = () => {
         setUser1Acceptance(data.user1_acceptance);
         setUser2Acceptance(data.user2_acceptance);
         alert(`Exchange confirmed. Status: ${data.status}`);
+        navigation.navigate('ChatList');
         if (data.user1_acceptance && data.user2_acceptance) {
           // Navigate to chat
           const otherUser = swapAgreement.user1.name === 'You' ? swapAgreement.user2 : swapAgreement.user1;
-          navigation.navigate('MessagesDetail', {
-            userName: otherUser.name,
-            userImg: 'https://i.pravatar.cc/150?u=' + otherUser.name.toLowerCase().replace(' ', ''),
-          });
         }
       } else {
         alert(data.errors ? data.errors.join(', ') : data.error || 'Error confirming');

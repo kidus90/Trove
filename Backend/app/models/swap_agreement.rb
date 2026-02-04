@@ -4,7 +4,7 @@ class SwapAgreement < ApplicationRecord
   belongs_to :user1,  class_name: "User"
   belongs_to :user2,  class_name: "User"
 
-  enum :status, { pending: "pending", active: "active", closed: "closed" }
+  enum :status, { pending: "pending", active: "active", closed: "closed", completed: "completed" }
 
   validates :book1, :book2, :user1, :user2, :status, :created_time, presence: true
   validates :user1_acceptance, :user2_acceptance, inclusion: { in: [true, false] }, unless: -> { status == "pending" }

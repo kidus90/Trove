@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,11 +8,14 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Alert,
+  ActivityIndicator,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- Mock Data ---
 const swappedBook = {
@@ -28,16 +31,111 @@ const otherUser = {
 };
 
 // --- Main Exchange Closed Screen Component ---
-const ExchangeClosed = () => {
-  const [rating, setRating] = useState(3); // Default rating
-  const [reviewText, setReviewText] = useState('');
+const API_BASE_URL = 'http://localhost:3000';
 
-  const handleDone = () => {
-    console.log('Done button pressed!');
-    console.log('Rating:', rating);
-    console.log('Review:', reviewText);
-    // In a real app, send data to backend or navigate away.
+const ExchangeClosed = ({ route, navigation }) => {
+  const params = route?.params || {};
+  // Accept data passed from previous page via navigation params.
+  const swappedBook = params.swappedBook || {
+    titlePrimary: 'batman vengeance of bane one shot cover chuck dixon',
+    titleSecondary: 'Early Transcendentals',
+    coverImage: require("../assets/a_million_to_one.jpg"),
+    swappedDate: 'Oct 25',
   };
+  const otherUser = params.otherUser || {
+    name: 'Alex',
+    profilePicPlaceholder: require("../assets/babypic.png"),
+  };
+  const swapAgreementId = params.swapAgreementId || (params.swapAgreement && params.swapAgreement.id) || null;
+
+  const [rating, setRating] = useState(params.initialRating || 3); // Default rating
+  const [reviewText, setReviewText] = useState(params.initialReview || '');
+  const [loading, setLoading] = useState(false);
+  const [waitingForOther, setWaitingForOther] = useState(false);
+  const pollRef = useRef(null);
+
+  // Resolve image sources: accept either local require (coverImage) or remote `image_url`/`image` fields
+  const coverSource = swappedBook?.image_url
+    ? { uri: swappedBook.image_url }
+    : swappedBook?.coverImage
+    ? swappedBook.coverImage
+    : swappedBook?.cover
+    ? { uri: swappedBook.cover }
+    : require('../assets/a_million_to_one.jpg');
+
+  const profilePicSource = otherUser?.profilePic || otherUser?.profilePicPlaceholder
+    ? otherUser.profilePic || otherUser.profilePicPlaceholder
+    : otherUser?.profile_pic
+    ? { uri: otherUser.profile_pic }
+    : require('../assets/babypic.png');
+
+  const handleDone = async () => {
+    if (!swapAgreementId) {
+      console.warn('No swapAgreementId provided. Skipping API call.');
+      if (navigation && navigation.goBack) navigation.goBack();
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        Alert.alert('Authentication required', 'Please login and try again.');
+        setLoading(false);
+        return;
+      }
+      const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}/done`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ swap_agreement: { rating, review: reviewText } }),
+      });
+
+      if (!res.ok) throw new Error(`Server responded ${res.status}`);
+
+      const data = await res.json();
+      console.log('Done response:', data);
+
+      // If done succeeded (either completed for one user or closed), go to My_Swap
+      Alert.alert('Success', 'Done recorded.');
+      if (navigation && navigation.navigate) navigation.navigate('My_Swap');
+    } catch (err) {
+      console.error('Failed to mark done:', err);
+      Alert.alert('Error', 'Could not update swap status. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startPollingForClosure = () => {
+    if (pollRef.current) return;
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}`);
+        if (!res.ok) throw new Error('Failed to fetch agreement');
+        const fresh = await res.json();
+        if (fresh.status === 'closed') {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+          Alert.alert('Success', 'Swap closed. Thank you!');
+          if (navigation && navigation.goBack) navigation.goBack();
+        }
+      } catch (e) {
+        console.warn('Polling error', e.message);
+      }
+    }, 5000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, []);
 
   const handleReportIssue = () => {
     console.log('Report an Issue pressed!');
@@ -72,11 +170,11 @@ const ExchangeClosed = () => {
         {/* Swapped Book Summary Card */}
                 <View style={styles.card}>
           <View style={styles.bookSummaryRow}>
-            <Image source={swappedBook.coverImage} style={styles.bookCover} />
+            <Image source={coverSource} style={styles.bookCover} />
             <View style={styles.bookDetailsContent}>
               <View style={styles.swappedWithRow}>
                 <Image
-                  source={otherUser.profilePicPlaceholder}
+                  source={profilePicSource}
                   style={styles.profileCircle}
                   resizeMode="cover"
                 />
@@ -127,9 +225,19 @@ const ExchangeClosed = () => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0} // Adjust as needed
       >
-                <TouchableOpacity style={styles.doneButton} onPress={handleDone}>
-          <Text style={styles.doneButtonText}>Done</Text>
-        </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.doneButton, (loading || waitingForOther) && { opacity: 0.7 }]}
+                  onPress={handleDone}
+                  disabled={loading || waitingForOther}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="white" />
+                  ) : waitingForOther ? (
+                    <Text style={styles.doneButtonText}>Waiting for other user...</Text>
+                  ) : (
+                    <Text style={styles.doneButtonText}>Done</Text>
+                  )}
+                </TouchableOpacity>
         <TouchableOpacity style={styles.reportIssueButton} onPress={handleReportIssue}>
           <Icon name="flag-outline" size={16} color="#C4C4C4" />
           <Text style={styles.reportIssueText}>Report an Issue</Text>

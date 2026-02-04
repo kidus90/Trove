@@ -48,10 +48,27 @@ const My_Books = () => {
 
         // Map swap agreements into a "my books" style list with both books
         const mapped = swapsData.map((swap) => {
-          const isUser1 = swap.user1.id === meData.id;
-          const myBook = isUser1 ? swap.book1 : swap.book2;
-          const otherBook = isUser1 ? swap.book2 : swap.book1;
-          const otherUser = isUser1 ? swap.user2 : swap.user1;
+          // Determine ownership by checking each book's owner_id
+          const book1OwnerId = swap.book1?.owner_id ?? swap.book1?.ownerId ?? null;
+          const book2OwnerId = swap.book2?.owner_id ?? swap.book2?.ownerId ?? null;
+
+          let myBook, otherBook, otherUser;
+          if (String(book1OwnerId) === String(meData.id)) {
+            myBook = swap.book1;
+            otherBook = swap.book2;
+            otherUser = swap.user2;
+          } else if (String(book2OwnerId) === String(meData.id)) {
+            myBook = swap.book2;
+            otherBook = swap.book1;
+            otherUser = swap.user1;
+          } else {
+            // Fallback to previous logic if owner_id not present
+            const swapUser1Id = swap.user1?.id ?? swap.user1;
+            const isUser1 = String(swapUser1Id) === String(meData.id);
+            myBook = isUser1 ? swap.book1 : swap.book2;
+            otherBook = isUser1 ? swap.book2 : swap.book1;
+            otherUser = isUser1 ? swap.user2 : swap.user1;
+          }
 
           let statusLabel = 'Pending';
           if (swap.status === 'active') statusLabel = 'In Progress';
@@ -63,7 +80,7 @@ const My_Books = () => {
             title: otherBook.title,
             author: otherBook.author,
             status: statusLabel,
-            owner: { username: otherUser.name },
+            owner: { username: otherUser?.name || otherUser?.username },
             cover: otherBook.image_url,
             myBookTitle: myBook.title,
             myBookAuthor: myBook.author,
@@ -176,12 +193,14 @@ const My_Books = () => {
                 <Text style={styles.partnerText}>
                   {item.myBookTitle} by {item.myBookAuthor}
                 </Text>
-                <TouchableOpacity
-                  style={styles.detailsButton}
-                  onPress={() => navigation.navigate('Details', { book: item.otherBookData, myBookImage: item.myBookImage, swapAgreement: item.swapAgreement })}
-                >
-                  <Text style={styles.detailsButtonText}>View Details</Text>
-                </TouchableOpacity>
+                {item.status !== 'Completed' && (
+                  <TouchableOpacity
+                    style={styles.detailsButton}
+                    onPress={() => navigation.navigate('Details', { book: item.otherBookData, myBookImage: item.myBookImage, swapAgreement: item.swapAgreement })}
+                  >
+                    <Text style={styles.detailsButtonText}>View Details</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           ))

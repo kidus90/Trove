@@ -30,12 +30,9 @@ class BooksController < ApplicationController
   end
 
   def my_books
-    # Get books that are not part of any active or closed swap agreements
-    swapped_book_ids = SwapAgreement.where(status: ['active', 'closed'])
-                                   .pluck(:book1_id, :book2_id)
-                                   .flatten
-                                   .uniq
-    books = current_user.books.where.not(id: swapped_book_ids)
+    # Return all books owned by the current user so they remain visible
+    # in the profile listings even after they become part of a swap.
+    books = current_user.books
     render json: books.as_json(include: :owner)
   end
 
