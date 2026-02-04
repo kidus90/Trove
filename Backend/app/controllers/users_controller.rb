@@ -12,10 +12,12 @@ class UsersController < ApplicationController
   end
 
   def me
-    render json: current_user.as_json(
+    user_json = current_user.as_json(
       only: [:id, :name, :email, :rating, :points],
       methods: [:saved_books_count, :active_swap_agreements_count, :completed_swaps_count, :recent_transactions]
     )
+    user_json['settings'] = current_user.setting.as_json(only: [:newsletter, :notifications]) if current_user.setting
+    render json: user_json
   end
 
   def my_swaps

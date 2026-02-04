@@ -39,5 +39,10 @@ Rails.application.routes.draw do
   get 'my_books', to: 'books#my_books'
   post 'books/:book_id/swap_action', to: 'books#swap_action'
   
+  # Settings endpoints for user profile, password and email preferences
+  patch 'settings/profile', to: 'settings#update_profile'
+  patch 'settings/password', to: 'settings#update_password'
+  patch 'settings/email_prefs', to: 'settings#update_email_prefs'
+
   get '/account', to: redirect('/')
 end
