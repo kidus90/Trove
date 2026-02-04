@@ -136,7 +136,7 @@ const ChatList = ({ navigation }) => {
         ))}
 
         {/* Footer Text */}
-        <Text style={styles.footerText}>Keep swiping to find more books!</Text>
+        <Text style={styles.footerText}>Keep swiping to find more Books!</Text>
         <View style={{ height: 100 }} /> 
       </ScrollView>
     </SafeAreaView>
