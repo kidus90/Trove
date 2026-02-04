@@ -2,11 +2,12 @@ class BooksController < ApplicationController
   before_action :authenticate_user!, only: [:create, :my_books, :swap_action]
 
   def index
-    # For the swap page, don't show the current user's own books or books that are already swapped.
-    swapped_book_ids = SwapAgreement.where(status: ['active', 'closed'])
-                                   .pluck(:book1_id, :book2_id)
-                                   .flatten
-                                   .uniq
+    # For the swap page, don't show the current user's own books or books that are currently active in a swap.
+    # Closed/completed swaps should not hide books from the browse page.
+    swapped_book_ids = SwapAgreement.where(status: ['active'])
+                     .pluck(:book1_id, :book2_id)
+                     .flatten
+                     .uniq
     books = if respond_to?(:current_user) && current_user.present?
               Book.where.not(owner_id: current_user.id).where.not(id: swapped_book_ids)
             else

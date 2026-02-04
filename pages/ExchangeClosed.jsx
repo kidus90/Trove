@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
 
 // --- Mock Data ---
 const swappedBook = {
@@ -100,7 +101,7 @@ const ExchangeClosed = ({ route, navigation }) => {
 
       // If done succeeded (either completed for one user or closed), go to My_Swap
       Alert.alert('Success', 'Done recorded.');
-      if (navigation && navigation.navigate) navigation.navigate('My_Swap');
+      if (navigation && navigation.navigate) navigation.navigate('MainTabs', { screen: 'My Swap' });
     } catch (err) {
       console.error('Failed to mark done:', err);
       Alert.alert('Error', 'Could not update swap status. Try again.');
@@ -158,9 +159,9 @@ const ExchangeClosed = ({ route, navigation }) => {
         <Text style={styles.subtitle}>
           You've successfully swapped{' '}
           <Text style={styles.highlightText}>
-            {book.titlePrimary}: {book.titleSecondary}
+            {swappedBook.titlePrimary}: {swappedBook.titleSecondary}
           </Text>{' '}
-          with {other.name}.
+          with {otherUser.name}.
         </Text>
 
         <View style={styles.card}>
@@ -173,14 +174,14 @@ const ExchangeClosed = ({ route, navigation }) => {
                   style={styles.profileCircle}
                   resizeMode="cover"
                 />
-                <Text style={styles.swappedWithText}>Swapped with {other.name}</Text>
+                <Text style={styles.swappedWithText}>Swapped with {otherUser.name}</Text>
               </View>
-              <Text style={styles.bookTitlePrimary}>{book.titlePrimary}</Text>
-              <Text style={styles.bookTitleSecondary}>{book.titleSecondary}</Text>
+              <Text style={styles.bookTitlePrimary}>{swappedBook.titlePrimary}</Text>
+              <Text style={styles.bookTitleSecondary}>{swappedBook.titleSecondary}</Text>
               <View style={styles.dateReceivedRow}>
                 <Icon name="calendar-range-outline" size={16} color="#C4C4C4" />
                 <Text style={styles.dateReceivedText}>
-                  {book.swappedDate} • Book Received
+                  {swappedBook.swappedDate} • Book Received
                 </Text>
               </View>
             </View>
@@ -318,7 +319,6 @@ const styles = StyleSheet.create({
     height: 105, // Aspect ratio roughly 1:1.5
     borderRadius: 5,
     marginRight: 15,
-    resizeMode: 'cover',
   },
   bookDetailsContent: {
     flex: 1,

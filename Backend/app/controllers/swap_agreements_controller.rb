@@ -78,20 +78,19 @@ class SwapAgreementsController < ApplicationController
     if @swap_agreement.status != 'closed'
       if @swap_agreement.user1_closing_done || @swap_agreement.user2_closing_done
         if @swap_agreement.update(status: 'completed')
-          # update both books status to reflect swap progress
-          @swap_agreement.book1.update(status: 'completed') rescue nil
-          @swap_agreement.book2.update(status: 'completed') rescue nil
+          # reset both books' status back to nil so they are available/hidden as appropriate
+          @swap_agreement.book1.update(status: nil) rescue nil
+          @swap_agreement.book2.update(status: nil) rescue nil
         end
       end
     end
 
     # If both users are done, close the swap
     if @swap_agreement.user1_closing_done && @swap_agreement.user2_closing_done
-      prev_status = @swap_agreement.status
       if @swap_agreement.update(status: 'closed', closed_time: Time.current)
-        # mark both books as closed as well
-        @swap_agreement.book1.update(status: 'closed') rescue nil
-        @swap_agreement.book2.update(status: 'closed') rescue nil
+        # reset both books' status back to nil after fully closing the swap
+        @swap_agreement.book1.update(status: nil) rescue nil
+        @swap_agreement.book2.update(status: nil) rescue nil
       end
 
       # If a rating was provided in the request, apply it to the other user
