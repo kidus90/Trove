@@ -11,7 +11,6 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export default function BookDetail({ route, navigation }) {
   const [book, setBook] = useState(route?.params?.book || null);
-  const myBookImage = route?.params?.myBookImage;
   const swapAgreement = route?.params?.swapAgreement;
 
   useEffect(() => {
@@ -24,9 +23,14 @@ export default function BookDetail({ route, navigation }) {
   }, [book?.id]);
 
   const handleExchange = () => {
-    navigation.navigate('Exchange', {
-      swapAgreement: swapAgreement,
-    });
+    const agreementStatus = swapAgreement?.status || book?.status;
+    if (agreementStatus === 'active') {
+      navigation.navigate('ExchangeClosed', { swapAgreement });
+    } else {
+      navigation.navigate('Exchange', {
+        swapAgreement: swapAgreement,
+      });
+    }
   };
 
   if (!book) {
@@ -108,7 +112,7 @@ export default function BookDetail({ route, navigation }) {
             style={styles.primaryButton}
             onPress={handleExchange}
           >   
-            <Text style={styles.primaryButtonText}>Exchange</Text>
+            <Text style={styles.primaryButtonText}>{(swapAgreement?.status || book?.status) === 'active' ? 'Close Exchange' : 'Exchange'}</Text>
           </TouchableOpacity>
 
 

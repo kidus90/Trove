@@ -31,7 +31,7 @@ class SwapAgreement < ApplicationRecord
 
   def activate_if_both_accepted
     if (saved_change_to_user1_acceptance? || saved_change_to_user2_acceptance?) && user1_acceptance && user2_acceptance
-      Rails.logger.info("SwapAgreement #{id} activation path entered: both users accepted")
+      # Rails.logger.info("SwapAgreement #{id} activation path entered: both users accepted")
       begin
         self.class.transaction do
           update_column(:status, 'active')
