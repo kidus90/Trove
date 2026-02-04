@@ -31,7 +31,6 @@ const My_Books = () => {
         const token = await AsyncStorage.getItem('userToken');
         if (!token) return;
 
-        // Get current user and their swap agreements
         const [meRes, swapsRes] = await Promise.all([
           fetch('http://localhost:3000/me', {
             headers: { 'Authorization': `Bearer ${token}` },
@@ -47,7 +46,6 @@ const My_Books = () => {
         const swapsData = await swapsRes.json();
         if (!swapsRes.ok) throw new Error('Failed to load swaps');
 
-        // Map swap agreements into a "my books" style list with both books
         const mapped = swapsData.map((swap) => {
           const isUser1 = swap.user1.id === meData.id;
           const myBook = isUser1 ? swap.book1 : swap.book2;
@@ -60,7 +58,6 @@ const My_Books = () => {
 
           return {
             id: swap.id,
-            // Use other user's book for filtering and display
             title: otherBook.title,
             author: otherBook.author,
             status: statusLabel,
@@ -72,7 +69,6 @@ const My_Books = () => {
             otherBookAuthor: otherBook.author,
             otherUserName: otherUser.name,
             myBookImage: myBook.image_url,
-            // Other book object for Details page (BookDetail will fetch full details by ID)
             otherBookData: {
               id: otherBook.id,
               title: otherBook.title,
@@ -90,8 +86,21 @@ const My_Books = () => {
           };
         });
 
-        setBooks(mapped);
-        setFilteredBooks(mapped);
+        const params = route.params || {};
+        const completedSwapParam = params.completedSwap;
+        let finalMapped = mapped;
+        if (completedSwapParam) {
+          finalMapped = mapped.map((m) =>
+            m.id === completedSwapParam.id
+              ? { ...m, status: 'Completed', swapAgreement: completedSwapParam }
+              : m
+          );
+          setActiveTab('Completed');
+          navigation.setParams({ completedSwap: null });
+        }
+
+        setBooks(finalMapped);
+        setFilteredBooks(finalMapped);
       } catch (err) {
         console.error(err);
       }
@@ -100,7 +109,6 @@ const My_Books = () => {
     fetchSwaps();
   }, []);
 
-  // Process incoming completed swap from other screens
   useEffect(() => {
     const params = route.params || {};
     const completedSwap = params.completedSwap;
@@ -108,7 +116,11 @@ const My_Books = () => {
       setBooks((prev) => {
         const exists = prev.find((b) => b.id === completedSwap.id);
         if (exists) {
-          return prev.map((b) => (b.id === completedSwap.id ? { ...b, status: 'Completed', swapAgreement: completedSwap } : b));
+          return prev.map((b) =>
+            b.id === completedSwap.id
+              ? { ...b, status: 'Completed', swapAgreement: completedSwap }
+              : b
+          );
         }
 
         const myBook = completedSwap.book1 || {};
@@ -140,15 +152,11 @@ const My_Books = () => {
         return [mapped, ...prev];
       });
 
-      // Switch user to Completed tab so they immediately see the result
       setActiveTab('Completed');
-
-      // Clear params so it doesn't re-run
       navigation.setParams({ completedSwap: null });
     }
   }, [route.params]);
 
-  // Filter books by tab + search
   useEffect(() => {
     let sourceBooks = books.filter((book) => book.status === activeTab);
 
@@ -225,12 +233,22 @@ const My_Books = () => {
                 <Text style={styles.partnerText}>
                   {item.myBookTitle} by {item.myBookAuthor}
                 </Text>
-                <TouchableOpacity
-                  style={styles.detailsButton}
-                  onPress={() => navigation.navigate('Details', { book: item.otherBookData, myBookImage: item.myBookImage, swapAgreement: item.swapAgreement })}
-                >
-                  <Text style={styles.detailsButtonText}>View Details</Text>
-                </TouchableOpacity>
+
+                {/* Only show View Details when status is In Progress */}
+                {item.status === 'In Progress' && (
+                  <TouchableOpacity
+                    style={styles.detailsButton}
+                    onPress={() =>
+                      navigation.navigate('Details', {
+                        book: item.otherBookData,
+                        myBookImage: item.myBookImage,
+                        swapAgreement: item.swapAgreement,
+                      })
+                    }
+                  >
+                    <Text style={styles.detailsButtonText}>View Details</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           ))
@@ -243,7 +261,6 @@ const My_Books = () => {
     </SafeAreaView>
   );
 };
-
 
 
 const styles = StyleSheet.create({
