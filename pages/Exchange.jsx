@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -48,6 +48,23 @@ const Exchange = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const { swapAgreement } = route.params || {};
+  // Completed swaps passed from other screens (e.g., ExchangeClosed)
+  const [completedSwaps, setCompletedSwaps] = useState([]);
+
+  useEffect(() => {
+    const params = route.params || {};
+    if (params.completed && params.swapAgreement) {
+      const incoming = params.swapAgreement;
+      setCompletedSwaps((prev) => {
+        // avoid duplicates by id
+        if (!incoming.id) return prev.concat(incoming);
+        if (prev.find((s) => s.id === incoming.id)) return prev;
+        return [...prev, incoming];
+      });
+      // remove params so re-entering doesn't duplicate
+      navigation.setParams({ completed: false, swapAgreement: null });
+    }
+  }, [route.params]);
 
   // State for editing meetup details
   const [isEditing, setIsEditing] = useState(false);
@@ -95,11 +112,10 @@ const Exchange = () => {
         setUser2Acceptance(data.user2_acceptance);
         alert(`Exchange confirmed. Status: ${data.status}`);
         if (data.user1_acceptance && data.user2_acceptance) {
-          // Navigate to chat
-          const otherUser = swapAgreement.user1.name === 'You' ? swapAgreement.user2 : swapAgreement.user1;
-          navigation.navigate('MessagesDetail', {
-            userName: otherUser.name,
-            userImg: 'https://i.pravatar.cc/150?u=' + otherUser.name.toLowerCase().replace(' ', ''),
+          // When both users have accepted, navigate to ExchangeClosed and pass the full swap data
+          navigation.navigate('ExchangeClosed', {
+            swapAgreement: data.swap_agreement || swapAgreement,
+            userToken: token,
           });
         }
       } else {
@@ -122,6 +138,19 @@ const Exchange = () => {
         <Text style={styles.headerTitle}>Confirm Your Exchange</Text>
         <Coin />
       </View>
+
+      {/* Completed swaps list (if any) */}
+      {completedSwaps.length > 0 && (
+        <View style={{ width: '100%', paddingHorizontal: 20, marginTop: 10 }}>
+          <Text style={{ color: '#C4C4C4', marginBottom: 8 }}>Completed swaps</Text>
+          {completedSwaps.map((s) => (
+            <View key={s.id || Math.random()} style={{ backgroundColor: '#1F2937', padding: 12, borderRadius: 10, marginBottom: 8 }}>
+              <Text style={{ color: 'white', fontWeight: '600' }}>{s.book1?.title || s.book?.title || 'Book A'}</Text>
+              <Text style={{ color: '#C4C4C4' }}>{s.book2?.title || s.other_book?.title || 'Book B'}</Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollViewContent}>
         {/* User & Book Swap Section */}
