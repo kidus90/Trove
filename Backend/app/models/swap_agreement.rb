@@ -19,11 +19,27 @@ class SwapAgreement < ApplicationRecord
 
   def deduct_points_if_both_accepted
     if (will_save_change_to_user1_acceptance? || will_save_change_to_user2_acceptance?) && user1_acceptance && user2_acceptance
-      if user1.points >= 5 && user2.points >= 5
-        user1.update(points: user1.points - 5)
-        user2.update(points: user2.points - 5)
+      deduction_amount = 5
+      if user1.points >= deduction_amount && user2.points >= deduction_amount
+        begin
+          self.class.transaction do
+            # Deduct points atomically
+            user1.update!(points: user1.points - deduction_amount)
+            user2.update!(points: user2.points - deduction_amount)
+
+              # Create transaction records describing the deduction reason
+              reason_for_user1 = "#{book1&.title || "Book ##{book1_id}"}"
+              reason_for_user2 = "#{book2&.title || "Book ##{book2_id}"}"
+
+            Transaction.create!(user: user1, amount: -deduction_amount, transaction_type: :transfer, status: reason_for_user1, created: Time.current)
+            Transaction.create!(user: user2, amount: -deduction_amount, transaction_type: :transfer, status: reason_for_user2, created: Time.current)
+          end
+        rescue => e
+          errors.add(:base, "Failed to deduct points or create transactions: #{e.message}")
+          throw(:abort)
+        end
       else
-        errors.add(:base, "One or both users do not have enough points (5 required)")
+        errors.add(:base, "One or both users do not have enough points (#{deduction_amount} required)")
         throw(:abort)
       end
     end

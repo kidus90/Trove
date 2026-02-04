@@ -38,4 +38,6 @@ Rails.application.routes.draw do
   resources :books, only: [:index, :show, :create]
   get 'my_books', to: 'books#my_books'
   post 'books/:book_id/swap_action', to: 'books#swap_action'
+  
+  get '/account', to: redirect('/')
 end

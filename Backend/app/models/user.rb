@@ -45,4 +45,17 @@ class User < ApplicationRecord
   def full_name
     name
   end
+
+  # Return recent transactions for API usage
+  def recent_transactions(limit = 10)
+    transactions.order(created: :desc).limit(limit).map do |t|
+      {
+        id: t.id,
+        amount: t.amount.to_f,
+        transaction_type: t.transaction_type,
+        status: t.status,
+        created: (t.created || t.created_at)
+      }
+    end
+  end
 end

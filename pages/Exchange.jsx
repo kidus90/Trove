@@ -113,7 +113,7 @@ const Exchange = () => {
         alert(`Exchange confirmed. Status: ${data.status}`);
         if (data.user1_acceptance && data.user2_acceptance) {
           const otherUser = swapAgreement.user1.name === 'You' ? swapAgreement.user2 : swapAgreement.user1;
-          navigation.navigate('MainTabs', { screen: 'ChatList'});
+          navigation.navigate('MainTabs', { screen: 'ChatList' });
         }
       } else {
         alert(data.errors ? data.errors.join(', ') : data.error || 'Error confirming');

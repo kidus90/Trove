@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   SafeAreaView,
   StyleSheet,
@@ -7,12 +8,8 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Dimensions,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from '../components/Coin.jsx';
-
-const { width } = Dimensions.get('window');
 
 // Helper to format amount for display
 const formatAmount = (amount) => {
@@ -25,10 +22,35 @@ const Account = () => {
   const [accountData, setAccountData] = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:3000/account') // adjust if deployed
-      .then((res) => res.json())
-      .then((data) => setAccountData(data))
-      .catch((err) => console.error(err));
+    // use the authenticated 'me' endpoint which returns current user data
+    const load = async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) {
+          console.warn('No auth token found for /me request');
+          setAccountData({ points: 0, recent_transactions: [] });
+          return;
+        }
+
+        const res = await fetch('http://localhost:3000/me', {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+
+        if (!res.ok) {
+          console.error('Failed to fetch /me:', res.status);
+          setAccountData({ points: 0, recent_transactions: [] });
+          return;
+        }
+
+        const data = await res.json();
+        setAccountData(data);
+      } catch (err) {
+        console.error('Failed to load account data:', err);
+        setAccountData({ points: 0, recent_transactions: [] });
+      }
+    };
+
+    load();
   }, []);
 
   if (!accountData) {
@@ -51,7 +73,7 @@ const Account = () => {
         {/* Current Trover Points */}
         <View style={styles.pointsSection}>
           <Text style={styles.currentPointsText}>
-            {accountData.current_trover_points.toLocaleString('en-US', {
+            {(accountData.points || 0).toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
@@ -76,12 +98,12 @@ const Account = () => {
         <View style={styles.summaryCardsRow}>
           <View style={styles.summaryCard}>
             <Icon name="store-outline" size={28} color="#C4C4C4" style={{ marginBottom: 10 }} />
-            <Text style={styles.summaryValue}>{accountData.total_transactions}</Text>
+            <Text style={styles.summaryValue}>{accountData.completed_swaps_count || 0}</Text>
             <Text style={styles.summaryLabel}>Total Transactions</Text>
           </View>
           <View style={styles.summaryCard}>
             <Icon name="chart-line" size={28} color="#4CAF50" style={{ marginBottom: 10 }} />
-            <Text style={styles.summaryValue}>{accountData.total_spend_points}</Text>
+            <Text style={styles.summaryValue}>{accountData.points_spent || 0}</Text>
             <Text style={styles.summaryLabel}>Total Spend Points</Text>
           </View>
         </View>
@@ -95,7 +117,7 @@ const Account = () => {
             </TouchableOpacity>
           </View>
 
-          {accountData.recent_transactions.map((transaction) => (
+          {(accountData.recent_transactions || []).map((transaction) => (
             <TouchableOpacity
               key={transaction.id}
               style={styles.transactionItem}
@@ -105,7 +127,7 @@ const Account = () => {
                 <Icon name={transaction.icon} size={20} color={transaction.icon_color} />
               </View>
               <View style={styles.transactionDetails}>
-                <Text style={styles.transactionTitle}>{transaction.title}</Text>
+                <Text style={styles.transactionTitle}>{transaction.status}</Text>
                 <Text style={styles.transactionSubtitle}>{transaction.subtitle}</Text>
               </View>
               <View style={styles.transactionAmountStatus}>
@@ -117,7 +139,7 @@ const Account = () => {
                 >
                   {formatAmount(transaction.amount)}
                 </Text>
-                <Text style={styles.transactionStatus}>{transaction.status}</Text>
+                <Text style={styles.transactionStatus}>{transaction.title}</Text>
               </View>
             </TouchableOpacity>
           ))}
@@ -132,9 +154,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#1A202C', // Dark background color
+    paddingHorizontal: 20,
   },
   scrollViewContent: {
     paddingBottom: 20, // Add padding at the bottom for scrollable content
+    alignItems: 'center',
   },
   // Header styles
   header: {
@@ -174,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1A202C', // Match main background
   },
   currentPointsText: {
-    fontSize: 48, // Large font size
+    fontSize: 36, // Reduced font size
     fontWeight: 'bold',
     color: '#61AFEF', // Blue for main points
     marginBottom: 5,
@@ -186,7 +210,7 @@ const styles = StyleSheet.create({
     top: 5,
   },
   pointsSubtitle: {
-    fontSize: 16,
+    fontSize: 12, // Reduced font size
     color: '#C4C4C4',
   },
 
@@ -205,13 +229,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: 6, // Reduced padding
     flex: 1, // Distribute space
     marginHorizontal: 5,
   },
   actionButtonText: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 12, // Reduced font size
     fontWeight: 'bold',
     marginLeft: 10,
   },
@@ -240,7 +264,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   summaryValue: {
-    fontSize: 28,
+    fontSize: 20, // Reduced font size
     fontWeight: 'bold',
     color: 'white',
     marginBottom: 5,
@@ -275,13 +299,13 @@ const styles = StyleSheet.create({
   transactionItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 15,
+    paddingVertical: 8, // Reduced padding
     borderBottomWidth: 0.5,
     borderBottomColor: '#333A4C',
   },
   transactionIconContainer: {
-    width: 40,
-    height: 40,
+    width: 30, // Reduced width
+    height: 30, // Reduced height
     borderRadius: 20,
     backgroundColor: '#1F2937', // Icon background
     justifyContent: 'center',
@@ -291,28 +315,32 @@ const styles = StyleSheet.create({
   },
   transactionDetails: {
     flex: 1, // Takes up remaining space
+    minWidth: 0,
   },
   transactionTitle: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 14, // Reduced font size
     fontWeight: 'bold',
     marginBottom: 2,
+    flexShrink: 1,
   },
   transactionSubtitle: {
     color: '#C4C4C4',
-    fontSize: 13,
+    fontSize: 11, // Reduced font size
+    flexShrink: 1,
   },
   transactionAmountStatus: {
     alignItems: 'flex-end',
+    minWidth: 0,
   },
   transactionAmount: {
-    fontSize: 16,
+    fontSize: 14, // Reduced font size
     fontWeight: 'bold',
     marginBottom: 2,
   },
   transactionStatus: {
     color: '#C4C4C4',
-    fontSize: 13,
+    fontSize: 11, // Reduced font size
   },
 });
 
