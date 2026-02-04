@@ -64,7 +64,11 @@ const RECENT_CHATS = [
 
 const ChatList = ({ navigation }) => {
   const [chats, setChats] = useState([]);
+  const [allChats, setAllChats] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState('');
+  const [filteredChats, setFilteredChats] = useState([]);
+  const [filteredMatches, setFilteredMatches] = useState(NEW_MATCHES);
 
   useEffect(() => {
     const fetchChats = async () => {
@@ -88,6 +92,8 @@ const ChatList = ({ navigation }) => {
         }));
 
         setChats(normalized);
+        setAllChats(normalized);
+        setFilteredChats(normalized);
       } catch (error) {
         console.error(error);
       } finally {
@@ -97,6 +103,26 @@ const ChatList = ({ navigation }) => {
 
     fetchChats();
   }, []);
+
+  // Filter matches and chats when query changes
+  React.useEffect(() => {
+    const q = (query || '').trim().toLowerCase();
+    if (q === '') {
+      setFilteredChats(allChats);
+      setFilteredMatches(NEW_MATCHES);
+      return;
+    }
+
+    const mc = NEW_MATCHES.filter(m => (m.name || '').toLowerCase().includes(q) || (m.subject || '').toLowerCase().includes(q));
+    setFilteredMatches(mc);
+
+    const cc = allChats.filter(c => {
+      const otherName = (c.other_user && c.other_user.name) ? c.other_user.name.toLowerCase() : '';
+      const lastMsg = c.last_message && c.last_message.content ? c.last_message.content.toLowerCase() : '';
+      return otherName.includes(q) || lastMsg.includes(q);
+    });
+    setFilteredChats(cc);
+  }, [query, allChats]);
 
   // Navigation function to open MessagesDetail
   const openChat = (chat) => {
@@ -125,45 +151,25 @@ const ChatList = ({ navigation }) => {
         <MaterialCommunityIcons name="magnify" size={22} color="#94A3B8" style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search matches or books"
+          placeholder="Search matches or messages"
           placeholderTextColor="#64748B"
+          value={query}
+          onChangeText={setQuery}
         />
+        {query.length > 0 && (
+          <TouchableOpacity onPress={() => setQuery('')} style={{ marginLeft: 8 }}>
+            <MaterialCommunityIcons name="close-circle" size={20} color="#94A3B8" />
+          </TouchableOpacity>
+        )}
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* NEW MATCHES SECTION */}
-        <Text style={styles.sectionTitle}>New Matches</Text>
-        {NEW_MATCHES.map((item) => (
-          <TouchableOpacity 
-            key={item.id} 
-            style={styles.matchItem} 
-            onPress={() => openChat(item)}
-          >
-            <View>
-              <Image source={{ uri: item.image }} style={styles.avatar} />
-              {item.online && <View style={styles.onlineIndicator} />}
-            </View>
-            <View style={styles.infoContainer}>
-              <View style={styles.nameRow}>
-                <Text style={styles.nameText}>{item.name}</Text>
-                <View style={styles.blueDot} />
-              </View>
-              <Text style={styles.subText}>
-                <Text style={styles.blueLabel}>{item.type}: </Text>
-                <Text style={styles.blueLabel}>{item.subject}</Text>
-              </Text>
-              <Text style={styles.timeText}>Matched {item.time}</Text>
-            </View>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#475569" />
-          </TouchableOpacity>
-        ))}
-
         {/* MESSAGES SECTION */}
         <Text style={styles.sectionTitle}>Messages</Text>
-        {chats.map((item) => (
+        {filteredChats.map((item) => (
           <TouchableOpacity 
-            key={item.swap_id}
-            style={styles.messageItem} 
+          key={item.swap_id}
+          style={styles.messageItem} 
             onPress={() => openChat(item)}
           >
             <Image source={{ uri: item.other_user?.profile_pic || `https://i.pravatar.cc/150?u=${(item.other_user?.name || '').toLowerCase().replace(/\s+/g, '')}` }} style={styles.avatar} />
@@ -179,6 +185,7 @@ const ChatList = ({ navigation }) => {
                 </View>
               )}
             </View>
+            <MaterialCommunityIcons name="chevron-right" size={34} color="#475569" />
           </TouchableOpacity>
         ))}
 

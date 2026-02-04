@@ -33,17 +33,18 @@ const mockBooks = [
 
 // --- Main Component ---
 export default function ExploreApp({ route }) {
-  const [books, setBooks] = useState(mockBooks); // Start with mock, replace with fetched
+  const [books, setBooks] = useState(mockBooks); // visible (filtered) books
+  const [allBooks, setAllBooks] = useState([]); // full books list from server
   const [query, setQuery] = useState('');
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
-  const [activeGenre, setActiveGenre] = useState('Sci-Fi');
+  const [activeGenre, setActiveGenre] = useState('All');
   const searchRef = useRef(null);
-  const fetchBooks = React.useCallback(async (q = '') => {
+  // Fetch full list once and filter locally
+  const fetchBooks = React.useCallback(async () => {
     try {
-      const url = q && q.length > 0 ? `http://localhost:3000/books?q=${encodeURIComponent(q)}` : 'http://localhost:3000/books';
-      const response = await fetch(url);
+      const response = await fetch('http://localhost:3000/books');
       const data = await response.json();
       if (response.ok) {
         const mappedBooks = data.map(book => ({
@@ -52,7 +53,9 @@ export default function ExploreApp({ route }) {
           author: book.author,
           distance: 'Nearby',
           desc: book.description || book.summary || 'No description',
+          genre: book.genre || book.category || 'Unknown',
         }));
+        setAllBooks(mappedBooks);
         setBooks(mappedBooks);
       }
     } catch (error) {
@@ -61,13 +64,31 @@ export default function ExploreApp({ route }) {
   }, []);
 
   useEffect(() => {
-    fetchBooks(query);
+    fetchBooks();
 
     if (route && route.params && route.params.focusSearch) {
       const t = setTimeout(() => searchRef.current && searchRef.current.focus && searchRef.current.focus(), 250);
       return () => clearTimeout(t);
     }
-  }, [route && route.params && route.params.focusSearch, fetchBooks, query]);
+  }, [route && route.params && route.params.focusSearch, fetchBooks]);
+
+  // Debounced client-side filtering (supports genre + search text)
+  React.useEffect(() => {
+    const handler = setTimeout(() => {
+      const q = (query || '').trim().toLowerCase();
+      const genre = (activeGenre || 'All').toLowerCase();
+
+      let filtered = allBooks.slice();
+      if (genre && genre !== 'all') {
+        filtered = filtered.filter(b => (b.genre || '').toLowerCase() === genre);
+      }
+      if (q) {
+        filtered = filtered.filter(b => (b.title || '').toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q));
+      }
+      setBooks(filtered);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [query, allBooks, activeGenre]);
 
   // Navigate to Details
   const openBook = (book) => {
@@ -106,34 +127,28 @@ export default function ExploreApp({ route }) {
               ref={searchRef}
                 placeholder="Search books..."
               placeholderTextColor={colors.textSecondary}
-                style={styles.searchInput}
-                value={query}
-                onChangeText={setQuery}
-                onSubmitEditing={() => fetchBooks(query)}
+                  style={styles.searchInput}
+                  value={query}
+                  onChangeText={setQuery}
+                  onSubmitEditing={() => fetchBooks(query)}
             />
-            <TouchableOpacity onPress={() => alert('Filter Open')}>
-              <Icon name="filter-variant" size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
+              {query.length > 0 ? (
+                <TouchableOpacity onPress={() => setQuery('') }>
+                  <Icon name="close-circle" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity onPress={() => alert('Filter Open')}>
+                  <Icon name="filter-variant" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
+              )}
           </View>
-        </View>
-
-        {/* Filters */}
-        <View style={{ paddingHorizontal: 20, marginTop: 16, flexDirection: 'row' }}>
-          {['For You', 'Trending', 'Near You'].map((item) => (
-            <Chip 
-              key={item} 
-              label={item} 
-              selected={activeFilter === item} 
-              onPress={() => setActiveFilter(item)} 
-            />
-          ))}
         </View>
 
         {/* Browse by Genre */}
         <View style={{ paddingHorizontal: 20, marginTop: 24 }}>
           <Text style={styles.sectionTitle}>Browse by Genre</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
-            {['Sci-Fi', 'Mystery', 'Biography', 'Fantasy'].map((genre) => (
+            {['All','Sci-Fi', 'Mystery', 'Biography', 'Fantasy', 'Romance', 'Fiction', 'Non-Fiction'].map((genre) => (
               <GenreChip 
                 key={genre} 
                 label={genre} 

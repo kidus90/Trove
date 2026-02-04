@@ -148,17 +148,14 @@ const Account = () => {
     </SafeAreaView>
   );
 };
-
 // --- Stylesheet ---
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#1A202C', // Dark background color
-    paddingHorizontal: 20,
   },
   scrollViewContent: {
     paddingBottom: 20, // Add padding at the bottom for scrollable content
-    alignItems: 'center',
   },
   // Header styles
   header: {
@@ -198,7 +195,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#1A202C', // Match main background
   },
   currentPointsText: {
-    fontSize: 36, // Reduced font size
+    fontSize: 48, // Large font size
     fontWeight: 'bold',
     color: '#61AFEF', // Blue for main points
     marginBottom: 5,
@@ -210,7 +207,7 @@ const styles = StyleSheet.create({
     top: 5,
   },
   pointsSubtitle: {
-    fontSize: 12, // Reduced font size
+    fontSize: 16,
     color: '#C4C4C4',
   },
 
@@ -229,13 +226,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6, // Reduced padding
+    paddingVertical: 12,
     flex: 1, // Distribute space
     marginHorizontal: 5,
   },
   actionButtonText: {
     color: 'white',
-    fontSize: 12, // Reduced font size
+    fontSize: 16,
     fontWeight: 'bold',
     marginLeft: 10,
   },
@@ -264,7 +261,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   summaryValue: {
-    fontSize: 20, // Reduced font size
+    fontSize: 28,
     fontWeight: 'bold',
     color: 'white',
     marginBottom: 5,
@@ -299,13 +296,13 @@ const styles = StyleSheet.create({
   transactionItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8, // Reduced padding
+    paddingVertical: 15,
     borderBottomWidth: 0.5,
     borderBottomColor: '#333A4C',
   },
   transactionIconContainer: {
-    width: 30, // Reduced width
-    height: 30, // Reduced height
+    width: 40,
+    height: 40,
     borderRadius: 20,
     backgroundColor: '#1F2937', // Icon background
     justifyContent: 'center',
@@ -315,32 +312,28 @@ const styles = StyleSheet.create({
   },
   transactionDetails: {
     flex: 1, // Takes up remaining space
-    minWidth: 0,
   },
   transactionTitle: {
     color: 'white',
-    fontSize: 14, // Reduced font size
+    fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 2,
-    flexShrink: 1,
   },
   transactionSubtitle: {
     color: '#C4C4C4',
-    fontSize: 11, // Reduced font size
-    flexShrink: 1,
+    fontSize: 13,
   },
   transactionAmountStatus: {
     alignItems: 'flex-end',
-    minWidth: 0,
   },
   transactionAmount: {
-    fontSize: 14, // Reduced font size
+    fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 2,
   },
   transactionStatus: {
     color: '#C4C4C4',
-    fontSize: 11, // Reduced font size
+    fontSize: 13,
   },
 });
 
