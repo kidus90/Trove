@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_04_143000) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_04_160000) do
   create_table "books", force: :cascade do |t|
     t.integer "owner_id", null: false
     t.string "title"
@@ -63,6 +63,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_04_143000) do
     t.datetime "updated_at", null: false
     t.index ["book_id"], name: "index_saved_books_on_book_id"
     t.index ["user_id"], name: "index_saved_books_on_user_id"
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.boolean "newsletter", default: true, null: false
+    t.boolean "notifications", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_settings_on_user_id"
   end
 
   create_table "swap_actions", force: :cascade do |t|
@@ -133,6 +142,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_04_143000) do
   add_foreign_key "messages", "users", column: "sender_id"
   add_foreign_key "saved_books", "books"
   add_foreign_key "saved_books", "users"
+  add_foreign_key "settings", "users"
   add_foreign_key "swap_actions", "books"
   add_foreign_key "swap_actions", "users"
   add_foreign_key "swap_agreements", "books", column: "book1_id"

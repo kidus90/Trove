@@ -17,6 +17,9 @@ import Account from "./pages/Account";
 import LoginScreen from "./pages/Login";
 import SignUp from "./pages/Signup";
 import Setting from "./pages/Setting";
+import ChangePassword from "./pages/ChangePassword";
+import EmailPreferences from "./pages/EmailPreferences";
+import EditProfile from "./pages/EditProfile";
 import ChatList from "./pages/ChatList";
 import TermsandCondition from "./pages/TermsandCondition";
 import BookDetail from "./pages/BookDetail"
@@ -112,6 +115,9 @@ export default function App() {
         <Stack.Screen name="Login" component={LoginScreen}/>
         <Stack.Screen name="SignUp" component={SignUp} options={{ headerShown: true, title: "Sign Up" }} />
         <Stack.Screen name="Settings" component={Setting} options={{ headerShown: true, title: "Settings" }} />
+        <Stack.Screen name="ChangePassword" component={ChangePassword} options={{ headerShown: true, title: "Change Password" }} />
+        <Stack.Screen name="EmailPreferences" component={EmailPreferences} options={{ headerShown: true, title: "Email Preferences" }} />
+        <Stack.Screen name="EditProfile" component={EditProfile} options={{ headerShown: true, title: "Edit Profile" }} />
         <Stack.Screen name="MessagesDetail" component={Messages} />
         <Stack.Screen name="Terms" component={TermsandCondition} options={{ headerShown: true, title: "Terms and Condition" }}/>
         <Stack.Screen name="Details" component={BookDetail}/>

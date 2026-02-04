@@ -29,24 +29,47 @@ export default function SettingsScreen() {
     }
   };
 
+  const goChangePassword = () => navigation.navigate('ChangePassword');
+  const goEmailPrefs = () => navigation.navigate('EmailPreferences');
+  const [user, setUser] = React.useState(null);
+  const goEditProfile = () => navigation.navigate('EditProfile', { user });
+
+  React.useEffect(() => {
+    (async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (!token) return;
+        const r = await fetch('http://localhost:3000/me', { headers: { Authorization: `Bearer ${token}` } });
+        if (r.ok) {
+          const j = await r.json();
+          setUser(j);
+        }
+      } catch (e) {}
+    })();
+  }, []);
+
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerText}>⚙️ Settings</Text>
-        <Text style={styles.subHeader}>Alex Chen • Stanford University • Class of 2025</Text>
+        <Text style={styles.subHeader}>{user ? `${user.name} • ${user.email}` : 'Loading...'}</Text>
       </View>
 
       {/* Account Section */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Account</Text>
-        <TouchableOpacity style={styles.item}>
+        <TouchableOpacity style={styles.item} onPress={goChangePassword}>
           <Text style={styles.itemText}>Change Password</Text>
           <Text style={styles.itemSubText}>Last changed 3 months ago</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.item}>
+        <TouchableOpacity style={styles.item} onPress={goEditProfile}>
+          <Text style={styles.itemText}>Edit Profile</Text>
+          <Text style={styles.itemSubText}>Name, username, photo</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.item} onPress={goEmailPrefs}>
           <Text style={styles.itemText}>Email Preferences</Text>
-          <Text style={styles.itemSubText}>news@trove.app</Text>
+          <Text style={styles.itemSubText}>Manage newsletters & notifications</Text>
         </TouchableOpacity>
       </View>
 
