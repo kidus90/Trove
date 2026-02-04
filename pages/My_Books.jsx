@@ -13,7 +13,7 @@ import {
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Coin from '../components/Coin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
@@ -21,6 +21,7 @@ const My_Books = () => {
   const [books, setBooks] = useState([]);   // all swaps mapped to "my books"
   const [filteredBooks, setFilteredBooks] = useState([]);
   const navigation = useNavigation();
+  const route = useRoute();
   const searchRef = useRef(null);
 
   // Fetch swap agreements for the current user and map them into "my books"
@@ -98,6 +99,54 @@ const My_Books = () => {
 
     fetchSwaps();
   }, []);
+
+  // Process incoming completed swap from other screens
+  useEffect(() => {
+    const params = route.params || {};
+    const completedSwap = params.completedSwap;
+    if (completedSwap) {
+      setBooks((prev) => {
+        const exists = prev.find((b) => b.id === completedSwap.id);
+        if (exists) {
+          return prev.map((b) => (b.id === completedSwap.id ? { ...b, status: 'Completed', swapAgreement: completedSwap } : b));
+        }
+
+        const myBook = completedSwap.book1 || {};
+        const otherBook = completedSwap.book2 || {};
+        const otherUser = completedSwap.user2 || {};
+        const mapped = {
+          id: completedSwap.id,
+          title: otherBook.title || 'Book',
+          author: otherBook.author || '',
+          status: 'Completed',
+          owner: { username: otherUser.name },
+          cover: otherBook.image_url,
+          myBookTitle: myBook.title,
+          myBookAuthor: myBook.author,
+          otherBookTitle: otherBook.title,
+          otherBookAuthor: otherBook.author,
+          otherUserName: otherUser.name,
+          myBookImage: myBook.image_url,
+          otherBookData: {
+            id: otherBook.id,
+            title: otherBook.title,
+            author: otherBook.author,
+            owner: { username: otherUser.name },
+            status: 'Completed',
+            cover: otherBook.image_url,
+          },
+          swapAgreement: completedSwap,
+        };
+        return [mapped, ...prev];
+      });
+
+      // Switch user to Completed tab so they immediately see the result
+      setActiveTab('Completed');
+
+      // Clear params so it doesn't re-run
+      navigation.setParams({ completedSwap: null });
+    }
+  }, [route.params]);
 
   // Filter books by tab + search
   useEffect(() => {
