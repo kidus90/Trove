@@ -17,7 +17,7 @@ import Coin from '../components/Coin.jsx';
 
 
 const BOOK_COVER_WIDTH = (400 * 0.9) / 2 - 20; // Roughly half of card width minus margin
-const BOOK_COVER_HEIGHT = BOOK_COVER_WIDTH * 1.5; // Typical book aspect ratio
+const BOOK_COVER_HEIGHT = BOOK_COVER_WIDTH * 1.5; // Typical book aspect Ratio
 
 const userYou = {
   name: 'You',
