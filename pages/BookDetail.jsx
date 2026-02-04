@@ -11,6 +11,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export default function BookDetail({ route, navigation }) {
   const [book, setBook] = useState(route?.params?.book || null);
+  const swapAgreement = route?.params?.swapAgreement;
 
   useEffect(() => {
     if (book?.id) {
@@ -20,6 +21,17 @@ export default function BookDetail({ route, navigation }) {
         .catch((err) => console.error(err));
     }
   }, [book?.id]);
+
+  const handleExchange = () => {
+    const agreementStatus = swapAgreement?.status || book?.status;
+    if (agreementStatus === 'active') {
+      navigation.navigate('ExchangeClosed', { swapAgreement });
+    } else {
+      navigation.navigate('Exchange', {
+        swapAgreement: swapAgreement,
+      });
+    }
+  };
 
   if (!book) {
     return (
@@ -47,9 +59,9 @@ export default function BookDetail({ route, navigation }) {
       <ScrollView>
         {/* Image area */}
         <View style={styles.imageArea}>
-          {book.cover ? (
+          {book.image_url ? (
             <Image
-              source={{ uri: book.cover }}
+              source={{ uri: book.image_url }}
               style={styles.imageCover}
               resizeMode="cover"
             />
@@ -98,29 +110,10 @@ export default function BookDetail({ route, navigation }) {
 
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => {
-            fetch(`http://localhost:3000/books/${book.id}`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-            book: { status: 'Completed' }, // new status
-            }),
-            })
-            .then((res) => res.json())
-            .then((updatedBook) => {
-            setBook(updatedBook); // update local state
-            alert('Book marked as received!');
-            })
-            .catch((err) => {
-            console.error(err);
-            alert('Error updating book status');
-            });
-            }}
+            onPress={handleExchange}
           >   
-  <Text style={styles.primaryButtonText}>Mark as Received</Text>
-</TouchableOpacity>
+            <Text style={styles.primaryButtonText}>{(swapAgreement?.status || book?.status) === 'active' ? 'Close Exchange' : 'Exchange'}</Text>
+          </TouchableOpacity>
 
 
           <TouchableOpacity style={styles.linkButton}>

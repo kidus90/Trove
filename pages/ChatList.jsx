@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,6 +11,7 @@ import {
   StatusBar
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- SAMPLE DATA ---
 const NEW_MATCHES = [
@@ -62,14 +63,58 @@ const RECENT_CHATS = [
 ];
 
 const ChatList = ({ navigation }) => {
-  
+  const [chats, setChats] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchChats = async () => {
+      const token = await AsyncStorage.getItem('userToken');
+      const currentUserId = await AsyncStorage.getItem('userId');
+      if (!token || !currentUserId) return;
+
+      try {
+        // Request chatlists related to the current user. Backend should filter by current user.
+        const response = await fetch(`http://localhost:3000/chatlists?user_id=${currentUserId}`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const data = await response.json();
+
+        // Normalize items to expected shape used by the UI
+        const normalized = data.map((c) => ({
+          swap_id: c.swap_agreement_id || c.swap_id || c.swapAgreementId,
+          other_user: c.user1 && c.user1.id.toString() === currentUserId ? c.user2 : c.user1,
+          last_message: c.last_message || c.lastMessage || null,
+          unread_count: c.unread_count || 0,
+        }));
+
+        setChats(normalized);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChats();
+  }, []);
+
   // Navigation function to open MessagesDetail
-  const openChat = (user) => {
+  const openChat = (chat) => {
+    const other = chat.other_user || {};
     navigation.navigate('MessagesDetail', {
-      userName: user.name,
-      userImg: user.image,
+      swapId: chat.swap_id,
+      userName: other.name,
+      userImg: other.profile_pic || `https://i.pravatar.cc/150?u=${(other.name || '').toLowerCase().replace(/\s+/g, '')}`,
     });
   };
+
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -115,21 +160,23 @@ const ChatList = ({ navigation }) => {
 
         {/* MESSAGES SECTION */}
         <Text style={styles.sectionTitle}>Messages</Text>
-        {RECENT_CHATS.map((item) => (
+        {chats.map((item) => (
           <TouchableOpacity 
-            key={item.id} 
+            key={item.swap_id}
             style={styles.messageItem} 
             onPress={() => openChat(item)}
           >
-            <Image source={{ uri: item.image }} style={styles.avatar} />
+            <Image source={{ uri: item.other_user?.profile_pic || `https://i.pravatar.cc/150?u=${(item.other_user?.name || '').toLowerCase().replace(/\s+/g, '')}` }} style={styles.avatar} />
             <View style={styles.infoContainer}>
-              <Text style={styles.nameText}>{item.name}</Text>
-              <Text style={styles.msgPreview} numberOfLines={1}>{item.msg}</Text>
+              <Text style={styles.nameText}>{item.other_user?.name || 'Unknown'}</Text>
+              <Text style={styles.msgPreview} numberOfLines={1}>{item.last_message ? item.last_message.content : 'No messages yet'}</Text>
             </View>
             <View style={styles.msgMeta}>
-              <Text style={styles.timeText}>{item.time}</Text>
-              {item.read && (
-                <MaterialCommunityIcons name="check-all" size={16} color="#3B82F6" style={{marginTop: 4}} />
+              <Text style={styles.timeText}>{item.last_message ? new Date(item.last_message.created_at).toLocaleDateString() : ''}</Text>
+              {item.unread_count > 0 && (
+                <View style={styles.unreadBadge}>
+                  <Text style={styles.unreadText}>{item.unread_count}</Text>
+                </View>
               )}
             </View>
           </TouchableOpacity>
@@ -259,7 +306,21 @@ const styles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
-  }
+  },
+  unreadBadge: {
+    backgroundColor: '#EF4444',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  unreadText: {
+    color: 'white',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
 });
 
 export default ChatList;
