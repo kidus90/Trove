@@ -26,8 +26,9 @@ Rails.application.routes.draw do
   patch 'chatlists/:id/mark_read', to: 'chatlists#mark_read'
 
   # Swap agreements
-  resources :swap_agreements, only: [] do
+  resources :swap_agreements, only: [:update, :show] do
     post 'confirm', on: :member
+    post 'done', on: :member
   end
 
   # Messages

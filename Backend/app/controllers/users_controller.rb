@@ -25,8 +25,8 @@ class UsersController < ApplicationController
 
     render json: swaps.as_json(
       include: {
-        book1: { only: [:id, :title, :author, :condition, :image_url] },
-        book2: { only: [:id, :title, :author, :condition, :image_url] },
+        book1: { only: [:id, :title, :author, :condition, :image_url, :owner_id] },
+        book2: { only: [:id, :title, :author, :condition, :image_url, :owner_id] },
         user1: { only: [:id, :name] },
         user2: { only: [:id, :name] }
       },

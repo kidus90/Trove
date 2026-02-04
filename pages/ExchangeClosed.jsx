@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,6 +8,8 @@ import {
   TouchableOpacity,
   ScrollView,
   TextInput,
+  Alert,
+  ActivityIndicator,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
@@ -29,100 +31,111 @@ const otherUser = {
 };
 
 // --- Main Exchange Closed Screen Component ---
+const API_BASE_URL = 'http://localhost:3000';
+
 const ExchangeClosed = ({ route, navigation }) => {
-  const [rating, setRating] = useState(3); // Default rating
-  const [reviewText, setReviewText] = useState('');
+  const params = route?.params || {};
+  // Accept data passed from previous page via navigation params.
+  const swappedBook = params.swappedBook || {
+    titlePrimary: 'batman vengeance of bane one shot cover chuck dixon',
+    titleSecondary: 'Early Transcendentals',
+    coverImage: require("../assets/a_million_to_one.jpg"),
+    swappedDate: 'Oct 25',
+  };
+  const otherUser = params.otherUser || {
+    name: 'Alex',
+    profilePicPlaceholder: require("../assets/babypic.png"),
+  };
+  const swapAgreementId = params.swapAgreementId || (params.swapAgreement && params.swapAgreement.id) || null;
 
-  // UI state populated from route params or fallbacks
-  const [book, setBook] = useState(swappedBook);
-  const [other, setOther] = useState(otherUser);
-
-  useEffect(() => {
-    const params = route?.params;
-    console.log('ExchangeClosed route.params:', params);
-    const passed = params?.swapAgreement || params?.swap;
-    if (passed) {
-      const bookFromPassed = passed.book2 || passed.book || passed.book_details || passed.book2_id ? {
-        titlePrimary: passed.book2?.title || passed.book2_title || passed.book?.title || swappedBook.titlePrimary,
-        titleSecondary: passed.book2?.author || passed.book2?.edition || swappedBook.titleSecondary,
-        coverImage: passed.book2?.image_url || passed.book?.image_url || swappedBook.coverImage,
-        swappedDate: passed.closed_time || swappedBook.swappedDate,
-      } : (passed.book1 || swappedBook);
-
-      const otherFromPassed = passed.user2 || passed.other_user || passed.user || otherUser;
-
-      const mappedBook = {
-        titlePrimary: bookFromPassed.title || bookFromPassed.titlePrimary || swappedBook.titlePrimary,
-        titleSecondary: bookFromPassed.author || bookFromPassed.titleSecondary || swappedBook.titleSecondary,
-        coverImage: bookFromPassed.image_url || bookFromPassed.coverImage || swappedBook.coverImage,
-        swappedDate: bookFromPassed.swappedDate || bookFromPassed.closed_time || swappedBook.swappedDate,
-      };
-
-      const mappedOther = {
-        name: otherFromPassed.name || otherFromPassed.username || otherUser.name,
-        profilePicPlaceholder: otherFromPassed.profile_pic || otherFromPassed.profilePic || otherUser.profilePicPlaceholder,
-      };
-
-      setBook(mappedBook);
-      setOther(mappedOther);
-    }
-  }, [route]);
-
+  const [rating, setRating] = useState(params.initialRating || 3); // Default rating
+  const [reviewText, setReviewText] = useState(params.initialReview || '');
   const [loading, setLoading] = useState(false);
+  const [waitingForOther, setWaitingForOther] = useState(false);
+  const pollRef = useRef(null);
+
+  // Resolve image sources: accept either local require (coverImage) or remote `image_url`/`image` fields
+  const coverSource = swappedBook?.image_url
+    ? { uri: swappedBook.image_url }
+    : swappedBook?.coverImage
+    ? swappedBook.coverImage
+    : swappedBook?.cover
+    ? { uri: swappedBook.cover }
+    : require('../assets/a_million_to_one.jpg');
+
+  const profilePicSource = otherUser?.profilePic || otherUser?.profilePicPlaceholder
+    ? otherUser.profilePic || otherUser.profilePicPlaceholder
+    : otherUser?.profile_pic
+    ? { uri: otherUser.profile_pic }
+    : require('../assets/babypic.png');
 
   const handleDone = async () => {
-    const params = route?.params || {};
-    const swap = params?.swapAgreement || params?.swap;
-    const swapId = swap?.id || params?.swapAgreementId || params?.id;
-    let token = params?.userToken;
-    if (!token) {
-      try {
-        token = await AsyncStorage.getItem('userToken');
-      } catch (e) {
-        console.warn('Failed to read token from AsyncStorage', e);
-      }
-    }
-
-    console.log('Done pressed — rating:', rating, 'review:', reviewText, 'swapId:', swapId);
-
-    if (!swapId) {
-      navigation.navigate('MySwap');   // <-- updated
-      return;
-    }
-    if (!token) {
-      alert('Not authenticated. Please login and try again.');
+    if (!swapAgreementId) {
+      console.warn('No swapAgreementId provided. Skipping API call.');
+      if (navigation && navigation.goBack) navigation.goBack();
       return;
     }
 
     setLoading(true);
     try {
-      const API_BASE = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
-      const res = await fetch(`${API_BASE}/swap_agreements/${swapId}/confirm`, {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        Alert.alert('Authentication required', 'Please login and try again.');
+        setLoading(false);
+        return;
+      }
+      const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}/done`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ rating, review: reviewText }),
+        body: JSON.stringify({ swap_agreement: { rating, review: reviewText } }),
       });
 
+      if (!res.ok) throw new Error(`Server responded ${res.status}`);
+
       const data = await res.json();
-      if (res.ok) {
-        console.log('Done response:', data);
-        const returnedSwap = data.swap_agreement || swap;
-        // navigate to the tab navigator and open the My Books tab, passing the completed swap
-        navigation.navigate('MainTabs', { screen: 'My Books', params: { completedSwap: returnedSwap, userToken: token } });
-      } else {
-        console.warn('Error from server:', data);
-        alert(data.errors ? data.errors.join(', ') : data.error || 'Failed to submit');
-      }
+      console.log('Done response:', data);
+
+      // If done succeeded (either completed for one user or closed), go to My_Swap
+      Alert.alert('Success', 'Done recorded.');
+      if (navigation && navigation.navigate) navigation.navigate('My_Swap');
     } catch (err) {
-      console.warn('Network error submitting done:', err);
-      alert('Network error');
+      console.error('Failed to mark done:', err);
+      Alert.alert('Error', 'Could not update swap status. Try again.');
     } finally {
       setLoading(false);
     }
   };
+
+  const startPollingForClosure = () => {
+    if (pollRef.current) return;
+    pollRef.current = setInterval(async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}`);
+        if (!res.ok) throw new Error('Failed to fetch agreement');
+        const fresh = await res.json();
+        if (fresh.status === 'closed') {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+          Alert.alert('Success', 'Swap closed. Thank you!');
+          if (navigation && navigation.goBack) navigation.goBack();
+        }
+      } catch (e) {
+        console.warn('Polling error', e.message);
+      }
+    }, 5000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) {
+        clearInterval(pollRef.current);
+        pollRef.current = null;
+      }
+    };
+  }, []);
 
   const handleReportIssue = () => {
     console.log('Report an Issue pressed!');
@@ -152,14 +165,11 @@ const ExchangeClosed = ({ route, navigation }) => {
 
         <View style={styles.card}>
           <View style={styles.bookSummaryRow}>
-            <Image
-              source={typeof book.coverImage === 'string' ? { uri: book.coverImage } : book.coverImage}
-              style={styles.bookCover}
-            />
+            <Image source={coverSource} style={styles.bookCover} />
             <View style={styles.bookDetailsContent}>
               <View style={styles.swappedWithRow}>
                 <Image
-                  source={typeof other.profilePicPlaceholder === 'string' ? { uri: other.profilePicPlaceholder } : other.profilePicPlaceholder}
+                  source={profilePicSource}
                   style={styles.profileCircle}
                   resizeMode="cover"
                 />
@@ -204,10 +214,24 @@ const ExchangeClosed = ({ route, navigation }) => {
         </View>
       </ScrollView>
 
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <TouchableOpacity style={styles.doneButton} onPress={handleDone} disabled={loading}>
-          <Text style={styles.doneButtonText}>{loading ? 'Saving...' : 'Done'}</Text>
-        </TouchableOpacity>
+      {/* Done Button */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0} // Adjust as needed
+      >
+                <TouchableOpacity
+                  style={[styles.doneButton, (loading || waitingForOther) && { opacity: 0.7 }]}
+                  onPress={handleDone}
+                  disabled={loading || waitingForOther}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="white" />
+                  ) : waitingForOther ? (
+                    <Text style={styles.doneButtonText}>Waiting for other user...</Text>
+                  ) : (
+                    <Text style={styles.doneButtonText}>Done</Text>
+                  )}
+                </TouchableOpacity>
         <TouchableOpacity style={styles.reportIssueButton} onPress={handleReportIssue}>
           <Icon name="flag-outline" size={16} color="#C4C4C4" />
           <Text style={styles.reportIssueText}>Report an Issue</Text>
