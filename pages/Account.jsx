@@ -8,6 +8,10 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
+  Modal,
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 
@@ -20,6 +24,10 @@ const formatAmount = (amount) => {
 
 const Account = () => {
   const [accountData, setAccountData] = useState(null);
+    const [transferVisible, setTransferVisible] = useState(false);
+    const [transferEmail, setTransferEmail] = useState('');
+    const [transferAmount, setTransferAmount] = useState('');
+    const [transferLoading, setTransferLoading] = useState(false);
 
   useEffect(() => {
     // use the authenticated 'me' endpoint which returns current user data
@@ -88,11 +96,90 @@ const Account = () => {
             <Icon name="plus" size={20} color="white" />
             <Text style={styles.actionButtonText}>Top Up</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.actionButton} onPress={() => console.log('Send')}>
+          <TouchableOpacity style={styles.actionButton} onPress={() => setTransferVisible(true)}>
             <Icon name="send" size={20} color="white" />
             <Text style={styles.actionButtonText}>Send</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Transfer Modal */}
+        <Modal visible={transferVisible} animationType="slide" transparent>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.modalWrap}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Send Points</Text>
+              <TextInput
+                placeholder="Recipient email"
+                placeholderTextColor="#999"
+                style={styles.input}
+                value={transferEmail}
+                onChangeText={setTransferEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+              />
+              <TextInput
+                placeholder="Amount"
+                placeholderTextColor="#999"
+                style={styles.input}
+                value={transferAmount}
+                onChangeText={setTransferAmount}
+                keyboardType="numeric"
+              />
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+                <TouchableOpacity style={[styles.actionButton, { flex: 0.45 }]} onPress={() => setTransferVisible(false)}>
+                  <Text style={styles.actionButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.actionButton, { flex: 0.45, opacity: 1 }]}
+                  disabled={transferLoading}
+                  onPress={async () => {
+                    if (transferLoading) return;
+                    const amt = parseFloat(transferAmount) || 0;
+                    if (!transferEmail.trim() || amt <= 0) {
+                      alert('Enter recipient email and valid amount');
+                      return;
+                    }
+                    if ((accountData.points || 0) < amt) {
+                      alert('Insufficient points');
+                      return;
+                    }
+
+                    setTransferLoading(true);
+                    try {
+                      const token = await AsyncStorage.getItem('userToken');
+                      const res = await fetch('http://localhost:3000/transfer', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ email: transferEmail, amount: amt }),
+                      });
+                      const j = await res.json().catch(() => ({}));
+                      if (!res.ok) {
+                        alert(j.errors ? j.errors.join('\n') : 'Transfer failed');
+                      } else {
+                        // refresh account data
+                        const newRes = await fetch('http://localhost:3000/me', {
+                          headers: { Authorization: `Bearer ${token}` },
+                        });
+                        if (newRes.ok) {
+                          const newData = await newRes.json();
+                          setAccountData(newData);
+                        }
+                        setTransferVisible(false);
+                        setTransferEmail('');
+                        setTransferAmount('');
+                      }
+                    } catch (e) {
+                      alert('Network error');
+                    } finally {
+                      setTransferLoading(false);
+                    }
+                  }}
+                >
+                  <Text style={styles.actionButtonText}>{transferLoading ? 'Sending...' : 'Send'}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </KeyboardAvoidingView>
+        </Modal>
 
         {/* Summary Cards */}
         <View style={styles.summaryCardsRow}>
@@ -245,21 +332,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 30,
   },
-  summaryCard: {
+  summaryCard: Object.assign({
     backgroundColor: '#1F2937', // Darker background for cards
     borderRadius: 15,
     padding: 20,
     flex: 1,
     marginHorizontal: 8,
     alignItems: 'center',
-    // Shadow for iOS
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
-    // Shadow for Android
+    // Elevation for android/native
     elevation: 10,
-  },
+  }, Platform.OS === 'web' ? { boxShadow: '0 6px 10px rgba(0,0,0,0.3)' } : {}),
   summaryValue: {
     fontSize: 28,
     fontWeight: 'bold',
@@ -335,6 +417,10 @@ const styles = StyleSheet.create({
     color: '#C4C4C4',
     fontSize: 13,
   },
+  modalWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.5)' },
+  modalContent: { width: '90%', backgroundColor: '#0F1724', padding: 18, borderRadius: 12 },
+  modalTitle: { color: 'white', fontSize: 18, fontWeight: '700', marginBottom: 12 },
+  input: { backgroundColor: '#1F2937', color: 'white', padding: 12, borderRadius: 8, marginTop: 8 },
 });
 
 export default Account;

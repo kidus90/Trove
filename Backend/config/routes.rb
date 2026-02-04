@@ -44,5 +44,8 @@ Rails.application.routes.draw do
   patch 'settings/password', to: 'settings#update_password'
   patch 'settings/email_prefs', to: 'settings#update_email_prefs'
 
+  # Transfers (points)
+  post 'transfer', to: 'transactions#transfer'
+
   get '/account', to: redirect('/')
 end
