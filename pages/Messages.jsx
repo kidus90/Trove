@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -13,41 +13,75 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from '../components/Coin';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Messages = ({ navigation, route }) => {
-  const { userName, userImg } = route.params || { 
-    userName: 'Sarah', 
-    userImg: 'https://i.pravatar.cc/150?u=sarah' 
-  };
-
+  const { swapId, userName, userImg } = route.params || {};
   const [message, setMessage] = useState('');
   const scrollViewRef = useRef();
+  const [chatMessages, setChatMessages] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [chatMessages, setChatMessages] = useState([
-    { id: 'msg1', type: 'system', text: 'You matched for "Dune" start a conversation.' },
-    { id: 'msg2', sender: 'other', text: `Hey! Excited to swap "Dune". When are you free this week?` },
-    { id: 'msg3', sender: 'me', text: 'Hi! I\'m free on Wednesday afternoon. Would that work for you?' },
-  ]);
+  useEffect(() => {
+    if (swapId) {
+      fetchMessages();
+    }
+  }, [swapId]);
 
-  const quickSuggestions = [
-    { id: 'sugg1', text: 'Sounds good!' },
-    { id: 'sugg2', text: 'Suggest another place' },
-    { id: 'sugg3', text: 'Suggest another time' },
-  ];
+  const fetchMessages = async () => {
+    const token = await AsyncStorage.getItem('userToken');
+    const currentUserId = await AsyncStorage.getItem('userId');
+    if (!token || !currentUserId) return;
 
-  const handleSendMessage = (textToSend) => {
+    try {
+      const response = await fetch(`http://localhost:3000/messages?swap_id=${swapId}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      const formattedMessages = data.map(msg => ({
+        id: msg.id,
+        sender: msg.sender.id.toString() === currentUserId ? 'me' : 'other',
+        text: msg.content,
+        created_at: msg.created_at,
+      })).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      setChatMessages(formattedMessages);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendMessage = async (textToSend) => {
     const text = textToSend || message;
-    if (text.trim()) {
-      const newMessage = {
-        id: Date.now().toString(),
-        sender: 'me',
-        text: text,
-      };
-      setChatMessages([...chatMessages, newMessage]);
-      setMessage('');
-      // Scroll to bottom after sending
-      setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
+    if (!text.trim()) return;
+
+    const token = await AsyncStorage.getItem('userToken');
+    if (!token) return;
+
+    try {
+      const response = await fetch('http://localhost:3000/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ swap_id: swapId, content: text }),
+      });
+      if (response.ok) {
+        const newMsg = await response.json();
+        const formattedMsg = {
+          id: newMsg.id,
+          sender: 'me',
+          text: newMsg.content,
+          created_at: newMsg.created_at,
+        };
+        setChatMessages([...chatMessages, formattedMsg]);
+        setMessage('');
+        setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
+      }
+    } catch (error) {
+      console.error(error);
     }
   };
 
@@ -68,7 +102,6 @@ const Messages = ({ navigation, route }) => {
           </View>
         </View>
         
-        <Coin />
       </View>
 
       {/* CHAT AREA */}
@@ -85,11 +118,7 @@ const Messages = ({ navigation, route }) => {
         >
           {chatMessages.map((msg) => (
             <View key={msg.id}>
-              {msg.type === 'system' ? (
-                <View style={styles.systemMessageWrapper}>
-                  <Text style={styles.systemMessageText}>{msg.text}</Text>
-                </View>
-              ) : msg.sender === 'other' ? (
+              {msg.sender === 'other' ? (
                 <View style={styles.incomingMessageWrapper}>
                   <Image source={{ uri: userImg }} style={styles.messageProfilePic} />
                   <View style={styles.incomingMessageBubble}>
@@ -106,21 +135,6 @@ const Messages = ({ navigation, route }) => {
             </View>
           ))}
         </ScrollView>
-
-        {/* --- SUGGESTIONS --- */}
-        <View style={styles.suggestionsContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {quickSuggestions.map((sugg) => (
-              <TouchableOpacity
-                key={sugg.id}
-                style={styles.suggestionButton}
-                onPress={() => handleSendMessage(sugg.text)}
-              >
-                <Text style={styles.suggestionText}>{sugg.text}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
 
         {/* --- INPUT BAR --- */}
         <View style={styles.inputBar}>
@@ -177,21 +191,8 @@ const styles = StyleSheet.create({
   headerUserInfo: { justifyContent: 'center' },
   headerUserName: { fontSize: 16, fontWeight: '700', color: '#F3F4F6' },
   headerUserStatus: { fontSize: 12, color: '#22C55E', fontWeight: '500' },
-  
-  coinText: { color: '#FFD700', marginLeft: 5, fontWeight: 'bold', fontSize: 14 },
 
   messagesContainer: { flex: 1, paddingHorizontal: 15, width: '100%' },
-  
-  systemMessageWrapper: {
-    alignSelf: 'center',
-    backgroundColor: '#374151',
-    paddingHorizontal: 15,
-    paddingVertical: 6,
-    borderRadius: 20,
-    marginVertical: 15,
-    maxWidth: '80%',
-  },
-  systemMessageText: { color: '#9CA3AF', fontSize: 12 },
 
   incomingMessageWrapper: {
     flexDirection: 'row',
@@ -219,22 +220,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   messageText: { color: '#FFFFFF', fontSize: 15, lineHeight: 20 },
-
-  suggestionsContainer: {
-    paddingVertical: 10,
-    paddingLeft: 10,
-    backgroundColor: '#111827',
-  },
-  suggestionButton: {
-    backgroundColor: '#1F2937',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#374151',
-  },
-  suggestionText: { color: '#D1D5DB', fontSize: 13 },
 
   inputBar: {
     flexDirection: 'row',

@@ -21,11 +21,17 @@ Rails.application.routes.draw do
   get 'me', to: 'users#me'
   get 'my_swaps', to: 'users#my_swaps'
   get 'saved_books', to: 'users#saved_books'
+  get 'chats', to: 'users#chats'
+  get 'chatlists', to: 'chatlists#index'
+  patch 'chatlists/:id/mark_read', to: 'chatlists#mark_read'
 
   # Swap agreements
   resources :swap_agreements, only: [] do
     post 'confirm', on: :member
   end
+
+  # Messages
+  resources :messages, only: [:index, :create], param: :swap_id
 
   # Books routes
   resources :books, only: [:index, :show, :create]

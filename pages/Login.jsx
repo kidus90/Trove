@@ -27,8 +27,9 @@ export default function LoginScreen() {
       });
       const data = await response.json();
       if (response.ok) {
-        // Store token
+        // Store token and user id
         await AsyncStorage.setItem('userToken', data.token);
+        await AsyncStorage.setItem('userId', data.user.id.toString());
         navigation.navigate("MainTabs", { screen: "My Swap" });
       } else {
         alert(data.error || "Login failed");

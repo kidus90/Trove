@@ -59,19 +59,19 @@ const Exchange = () => {
 
   // Use swapAgreement data if available, else fall back to mock
   const userYouData = swapAgreement ? {
-    name: swapAgreement.user1.name,
+    name: swapAgreement.user1?.name || 'You',
     profilePic: require('../assets/Profilepic.webp'),
     book: {
-      title: swapAgreement.book1.title,
-      coverImage: { uri: swapAgreement.book1.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
+      title: swapAgreement.book1?.title || 'Your Book',
+      coverImage: { uri: swapAgreement.book1?.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
     },
   } : userYou;
   const userAlexData = swapAgreement ? {
-    name: swapAgreement.user2.name,
-    profilePic: require('../assets/babypic.png'),
+    name: swapAgreement.user2?.name || 'Other User',
+    profilePic: require('../assets/Profilepic.webp'),
     book: {
-      title: swapAgreement.book2.title,
-      coverImage: { uri: swapAgreement.book2.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
+      title: swapAgreement.book2?.title || 'Their Book',
+      coverImage: { uri: swapAgreement.book2?.image_url || 'https://via.placeholder.com/300x400/cccccc/000000?text=Book+Cover' },
     },
   } : userAlex;
 

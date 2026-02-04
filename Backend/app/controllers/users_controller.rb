@@ -39,6 +39,27 @@ class UsersController < ApplicationController
     render json: saved_books.as_json(include: :book)
   end
 
+  def chats
+    swaps = current_user.initiated_swap_agreements.where(status: 'active')
+                        .or(current_user.received_swap_agreements.where(status: 'active'))
+                        .includes(:user1, :user2, :messages)
+
+    chats = swaps.map do |swap|
+      other_user = swap.user1 == current_user ? swap.user2 : swap.user1
+      last_message = swap.messages.order(created_at: :desc).first
+      unread_count = swap.messages.where(receiver: current_user, is_read: false).count
+
+      {
+        swap_id: swap.id,
+        other_user: { id: other_user.id, name: other_user.name },
+        last_message: last_message ? { content: last_message.content, created_at: last_message.created_at } : nil,
+        unread_count: unread_count
+      }
+    end
+
+    render json: chats
+  end
+
   private
 
   def user_params

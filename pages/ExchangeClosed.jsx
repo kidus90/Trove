@@ -195,11 +195,8 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 20,
     marginTop: 25,
-    // Shadow for iOS
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.3,
-    shadowRadius: 10,
+    // Shadow for web
+    boxShadow: '0px 5px 10px rgba(0, 0, 0, 0.3)',
     // Shadow for Android
     elevation: 10,
   },

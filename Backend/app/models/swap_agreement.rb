@@ -7,17 +7,18 @@ class SwapAgreement < ApplicationRecord
   enum :status, { pending: "pending", active: "active", closed: "closed" }
 
   validates :book1, :book2, :user1, :user2, :status, :created_time, presence: true
-  validates :user1_acceptance, :user2_acceptance, inclusion: { in: [true, false] }
+  validates :user1_acceptance, :user2_acceptance, inclusion: { in: [true, false] }, unless: -> { status == "pending" }
   validates :closed_time, presence: true, if: -> { status == "closed" }
   validate :books_must_be_different
   validate :users_must_be_different
 
   before_update :deduct_points_if_both_accepted
+  after_update :activate_if_both_accepted
 
   private
 
   def deduct_points_if_both_accepted
-    if (user1_acceptance_changed? || user2_acceptance_changed?) && user1_acceptance && user2_acceptance
+    if (will_save_change_to_user1_acceptance? || will_save_change_to_user2_acceptance?) && user1_acceptance && user2_acceptance
       if user1.points >= 5 && user2.points >= 5
         user1.update(points: user1.points - 5)
         user2.update(points: user2.points - 5)
@@ -29,8 +30,30 @@ class SwapAgreement < ApplicationRecord
   end
 
   def activate_if_both_accepted
-    if (user1_acceptance_changed? || user2_acceptance_changed?) && user1_acceptance && user2_acceptance
-      update_column(:status, 'active')
+    if (saved_change_to_user1_acceptance? || saved_change_to_user2_acceptance?) && user1_acceptance && user2_acceptance
+      Rails.logger.info("SwapAgreement #{id} activation path entered: both users accepted")
+      begin
+        self.class.transaction do
+          update_column(:status, 'active')
+
+          # Create initial messages for both users (use bang to surface errors)
+          msg1 = Message.create!(sender: user1, receiver: user2, swap: self, content: 'Hi', created: Time.current)
+          msg2 = Message.create!(sender: user2, receiver: user1, swap: self, content: 'Hi', created: Time.current)
+
+          # Create chatlist for this swap agreement unless it already exists
+          unless Chatlist.exists?(swap_agreement_id: id)
+            Chatlist.create!(
+              swap_agreement: self,
+              user1: user1,
+              user2: user2,
+              last_message: msg2,
+              is_read: false
+            )
+          end
+        end
+      rescue => e
+        Rails.logger.error("Failed to create chatlist for swap_agreement #{id}: #{e.class} - #{e.message}")
+      end
     end
   end
 

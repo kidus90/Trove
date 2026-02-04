@@ -2,11 +2,15 @@ class BooksController < ApplicationController
   before_action :authenticate_user!, only: [:create, :my_books, :swap_action]
 
   def index
-    # For the swap page, don't show the current user's own books.
+    # For the swap page, don't show the current user's own books or books that are already swapped.
+    swapped_book_ids = SwapAgreement.where(status: ['active', 'closed'])
+                                   .pluck(:book1_id, :book2_id)
+                                   .flatten
+                                   .uniq
     books = if respond_to?(:current_user) && current_user.present?
-              Book.where.not(owner_id: current_user.id)
+              Book.where.not(owner_id: current_user.id).where.not(id: swapped_book_ids)
             else
-              Book.all
+              Book.where.not(id: swapped_book_ids)
             end
     render json: books.as_json(include: :owner)
   end
@@ -26,7 +30,12 @@ class BooksController < ApplicationController
   end
 
   def my_books
-    books = current_user.books
+    # Get books that are not part of any active or closed swap agreements
+    swapped_book_ids = SwapAgreement.where(status: ['active', 'closed'])
+                                   .pluck(:book1_id, :book2_id)
+                                   .flatten
+                                   .uniq
+    books = current_user.books.where.not(id: swapped_book_ids)
     render json: books.as_json(include: :owner)
   end
 
@@ -61,7 +70,7 @@ class BooksController < ApplicationController
       success: true,
       swap_action: swap_action,
       match_found: match.present?,
-      swap_agreement: match
+      swap_agreement: match&.as_json(include: [:user1, :user2, :book1, :book2])
     }, status: :created
   rescue ActiveRecord::RecordInvalid => e
     render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity

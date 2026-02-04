@@ -45,6 +45,8 @@ class SwapAction < ApplicationRecord
       book1: book1,
       book2: book2,
       status: :pending,
+      user1_acceptance: false,
+      user2_acceptance: false,
       created_time: Time.current
     )
 

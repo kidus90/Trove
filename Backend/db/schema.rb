@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_02_03_211628) do
+ActiveRecord::Schema[8.0].define(version: 2026_02_04_130000) do
   create_table "books", force: :cascade do |t|
     t.integer "owner_id", null: false
     t.string "title"
@@ -27,6 +27,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_03_211628) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["owner_id"], name: "index_books_on_owner_id"
+  end
+
+  create_table "chatlists", force: :cascade do |t|
+    t.integer "swap_agreement_id", null: false
+    t.integer "user1_id", null: false
+    t.integer "user2_id", null: false
+    t.integer "last_message_id"
+    t.boolean "is_read", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["last_message_id"], name: "index_chatlists_on_last_message_id"
+    t.index ["swap_agreement_id"], name: "index_chatlists_on_swap_agreement_id", unique: true
+    t.index ["user1_id", "user2_id"], name: "index_chatlists_on_user1_id_and_user2_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -108,6 +121,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_02_03_211628) do
   end
 
   add_foreign_key "books", "users", column: "owner_id"
+  add_foreign_key "chatlists", "messages", column: "last_message_id"
+  add_foreign_key "chatlists", "swap_agreements"
+  add_foreign_key "chatlists", "users", column: "user1_id"
+  add_foreign_key "chatlists", "users", column: "user2_id"
   add_foreign_key "messages", "swap_agreements", column: "swap_id"
   add_foreign_key "messages", "users", column: "receiver_id"
   add_foreign_key "messages", "users", column: "sender_id"
