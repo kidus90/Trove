@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, Linking, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -43,10 +43,59 @@ export default function SettingsScreen() {
         if (r.ok) {
           const j = await r.json();
           setUser(j);
+          // initialize switches from settings if available
+          if (j.settings) {
+            setPushNotifications(!!j.settings.notifications);
+          }
         }
       } catch (e) {}
     })();
   }, []);
+
+  const handleToggleNotifications = async (val) => {
+    setPushNotifications(val);
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) throw new Error('Unauthorized');
+      const res = await fetch('http://localhost:3000/settings/email_prefs', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ notifications: val }),
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        Alert.alert('Error', j.errors ? j.errors.join('\n') : 'Unable to save notification preference');
+      }
+    } catch (e) {
+      Alert.alert('Network error', 'Could not save notification preference');
+    }
+  };
+
+  const handleToggleDarkMode = async (val) => {
+    setDarkMode(val);
+    try {
+      await AsyncStorage.setItem('darkMode', val ? '1' : '0');
+    } catch (e) {
+      // ignore
+    }
+  };
+
+  const openHelp = () => {
+    Linking.openURL('https://trove.app/help').catch(() => Alert.alert('Error', 'Unable to open help'));
+  };
+
+  const openPrivacy = () => {
+    // navigate to in-app Terms screen if available
+    if (navigation && navigation.navigate) {
+      navigation.navigate('Terms');
+      return;
+    }
+    Linking.openURL('https://trove.app/privacy').catch(() => Alert.alert('Error', 'Unable to open privacy policy'));
+  };
+
+  const contactSupport = () => {
+    Linking.openURL('mailto:support@trove.app?subject=Support%20request').catch(() => Alert.alert('Error', 'Unable to open mail app'));
+  };
 
   return (
     <ScrollView style={styles.container}>
@@ -80,7 +129,7 @@ export default function SettingsScreen() {
           <Text style={styles.itemText}>Push Notifications</Text>
           <Switch
             value={pushNotifications}
-            onValueChange={setPushNotifications}
+            onValueChange={handleToggleNotifications}
             thumbColor={pushNotifications ? "#4a90e2" : "#888"}
           />
         </View>
@@ -88,7 +137,7 @@ export default function SettingsScreen() {
           <Text style={styles.itemText}>Dark Mode</Text>
           <Switch
             value={darkMode}
-            onValueChange={setDarkMode}
+            onValueChange={handleToggleDarkMode}
             thumbColor={darkMode ? "#4a90e2" : "#888"}
           />
         </View>
@@ -97,13 +146,13 @@ export default function SettingsScreen() {
       {/* Support Section */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Support</Text>
-        <TouchableOpacity style={styles.item}>
+        <TouchableOpacity style={styles.item} onPress={openHelp}>
           <Text style={styles.itemText}>Help & FAQ</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.item}>
+        <TouchableOpacity style={styles.item} onPress={openPrivacy}>
           <Text style={styles.itemText}>Privacy Policy</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.item}>
+        <TouchableOpacity style={styles.item} onPress={contactSupport}>
           <Text style={styles.itemText}>Contact Support</Text>
         </TouchableOpacity>
       </View>
