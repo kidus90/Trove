@@ -34,39 +34,40 @@ const mockBooks = [
 // --- Main Component ---
 export default function ExploreApp({ route }) {
   const [books, setBooks] = useState(mockBooks); // Start with mock, replace with fetched
+  const [query, setQuery] = useState('');
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
   const [activeGenre, setActiveGenre] = useState('Sci-Fi');
   const searchRef = useRef(null);
+  const fetchBooks = React.useCallback(async (q = '') => {
+    try {
+      const url = q && q.length > 0 ? `http://localhost:3000/books?q=${encodeURIComponent(q)}` : 'http://localhost:3000/books';
+      const response = await fetch(url);
+      const data = await response.json();
+      if (response.ok) {
+        const mappedBooks = data.map(book => ({
+          id: book.id,
+          title: book.title,
+          author: book.author,
+          distance: 'Nearby',
+          desc: book.description || book.summary || 'No description',
+        }));
+        setBooks(mappedBooks);
+      }
+    } catch (error) {
+      console.error('Failed to fetch books:', error);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchBooks = async () => {
-      try {
-        const response = await fetch('http://localhost:3000/books');
-        const data = await response.json();
-        if (response.ok) {
-          // Map backend data to frontend format
-          const mappedBooks = data.map(book => ({
-            id: book.id,
-            title: book.title,
-            author: book.author,
-            distance: 'Nearby', // Placeholder
-            desc: book.summary || 'No description',
-          }));
-          setBooks(mappedBooks);
-        }
-      } catch (error) {
-        console.error('Failed to fetch books:', error);
-      }
-    };
-    fetchBooks();
+    fetchBooks(query);
 
     if (route && route.params && route.params.focusSearch) {
       const t = setTimeout(() => searchRef.current && searchRef.current.focus && searchRef.current.focus(), 250);
       return () => clearTimeout(t);
     }
-  }, [route && route.params && route.params.focusSearch]);
+  }, [route && route.params && route.params.focusSearch, fetchBooks, query]);
 
   // Navigate to Details
   const openBook = (book) => {
@@ -103,9 +104,12 @@ export default function ExploreApp({ route }) {
             <Icon name="magnify" size={20} color={colors.textSecondary} />
             <TextInput
               ref={searchRef}
-              placeholder="Search books..."
+                placeholder="Search books..."
               placeholderTextColor={colors.textSecondary}
-              style={styles.searchInput}
+                style={styles.searchInput}
+                value={query}
+                onChangeText={setQuery}
+                onSubmitEditing={() => fetchBooks(query)}
             />
             <TouchableOpacity onPress={() => alert('Filter Open')}>
               <Icon name="filter-variant" size={20} color={colors.textSecondary} />

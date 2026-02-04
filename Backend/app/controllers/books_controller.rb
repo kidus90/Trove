@@ -13,6 +13,11 @@ class BooksController < ApplicationController
             else
               Book.where.not(id: swapped_book_ids)
             end
+
+    if params[:q].present?
+      q = "%#{params[:q]}%"
+      books = books.where('title ILIKE ? OR author ILIKE ?', q, q)
+    end
     render json: books.as_json(include: :owner)
   end
 
