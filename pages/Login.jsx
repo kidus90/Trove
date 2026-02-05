@@ -98,10 +98,6 @@ export default function LoginScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Forgot Password */}
-      <TouchableOpacity>
-        <Text style={styles.forgot}>Forgot Password?</Text>
-      </TouchableOpacity>
 
       {/* Login Button */}
       <TouchableOpacity
@@ -114,11 +110,6 @@ export default function LoginScreen() {
       {/* Or Continue With */}
       <Text style={styles.or}>Or continue with</Text>
 
-      {/* Google Button */}
-      <TouchableOpacity style={styles.googleButton}>
-        <Ionicons name="logo-google" size={20} color="#000" />
-        <Text style={styles.googleText}>Continue with Google</Text>
-      </TouchableOpacity>
 
       {/* Sign Up Prompt */}
       <Text style={styles.signup}>
