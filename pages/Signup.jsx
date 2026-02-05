@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useNavigation } from "@react-navigation/native";
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function SignUpScreen() {
   const [fullName, setFullName] = useState("");
@@ -29,7 +30,7 @@ export default function SignUpScreen() {
       return;
     }
     try {
-      const response = await fetch('http://localhost:3000/users', {
+      const response = await apiFetch(ENDPOINTS.users, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

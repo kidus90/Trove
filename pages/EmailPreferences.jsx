@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Switch, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function EmailPreferences() {
   const navigation = useNavigation();
@@ -13,7 +14,7 @@ export default function EmailPreferences() {
     (async () => {
       try {
         const token = await AsyncStorage.getItem('userToken');
-        const r = await fetch('http://localhost:3000/me', { headers: { Authorization: `Bearer ${token}` } });
+        const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
         if (r.ok) {
           const json = await r.json();
           if (json.settings) {
@@ -28,7 +29,7 @@ export default function EmailPreferences() {
   const submit = async () => {
     try {
       const token = await AsyncStorage.getItem('userToken');
-      const res = await fetch('http://localhost:3000/settings/email_prefs', {
+      const res = await apiFetch(ENDPOINTS.settingsEmailPrefs, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ newsletter, notifications }),

@@ -8,6 +8,7 @@ import {
   Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function BookDetail({ route, navigation }) {
   const [book, setBook] = useState(route?.params?.book || null);
@@ -15,7 +16,7 @@ export default function BookDetail({ route, navigation }) {
 
   useEffect(() => {
     if (book?.id) {
-      fetch(`http://localhost:3000/books/${book.id}`)
+      apiFetch(ENDPOINTS.book(book.id))
         .then((res) => res.json())
         .then((data) => setBook(data))
         .catch((err) => console.error(err));

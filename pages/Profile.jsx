@@ -13,6 +13,7 @@ import {
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const My_Profile = () => {
   const navigation = useNavigation();
@@ -41,16 +42,16 @@ const My_Profile = () => {
 
       // Fetch all data concurrently
       const [userResponse, booksResponse, swapsResponse, savedBooksResponse] = await Promise.all([
-        fetch('http://localhost:3000/me', {
+        apiFetch(ENDPOINTS.me, {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('http://localhost:3000/my_books', {
+        apiFetch(ENDPOINTS.myBooks, {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('http://localhost:3000/my_swaps', {
+        apiFetch(ENDPOINTS.mySwaps, {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
-        fetch('http://localhost:3000/saved_books', {
+        apiFetch(ENDPOINTS.savedBooks, {
           headers: { 'Authorization': `Bearer ${token}` },
         }),
       ]);

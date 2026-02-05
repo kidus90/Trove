@@ -9,13 +9,14 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function LoginScreen() {
 
   const navigation = useNavigation();
   const handleLogin = async (email, password) => {
     try {
-      const response = await fetch('http://localhost:3000/login', {
+      const response = await apiFetch(ENDPOINTS.login, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

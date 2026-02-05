@@ -14,6 +14,7 @@ import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import Coin from "../components/Coin.jsx";
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const CARD_WIDTH = 300;
 const CARD_IMAGE_WIDTH = 234;
@@ -39,7 +40,7 @@ const My_Swap = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:3000/books', {
+      const response = await apiFetch(ENDPOINTS.books, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -65,7 +66,7 @@ const My_Swap = () => {
 
       if (!token || !currentBook) return;
 
-      const response = await fetch(`http://localhost:3000/books/${currentBook.id}/swap_action`, {
+      const response = await apiFetch(ENDPOINTS.swapAction(currentBook.id), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

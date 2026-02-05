@@ -12,6 +12,7 @@ import {
 import { ArrowLeft, Camera, ChevronRight, Star, ThumbsUp, Gem } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const { width } = Dimensions.get('window');
 
@@ -51,7 +52,7 @@ const ListBookScreen = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:3000/books', {
+      const response = await apiFetch(ENDPOINTS.books, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

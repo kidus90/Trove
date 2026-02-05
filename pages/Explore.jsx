@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Coin from '../components/Coin.jsx';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 // --- Theme Colors ---
 const colors = {
@@ -44,7 +44,7 @@ export default function ExploreApp({ route }) {
   // Fetch full list once and filter locally
   const fetchBooks = React.useCallback(async () => {
     try {
-      const response = await fetch('http://localhost:3000/books');
+      const response = await apiFetch(ENDPOINTS.books);
       const data = await response.json();
       if (response.ok) {
         const mappedBooks = data.map(book => ({

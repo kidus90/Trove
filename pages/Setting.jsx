@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, Linking, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function SettingsScreen() {
   const navigation = useNavigation();
@@ -11,7 +12,7 @@ export default function SettingsScreen() {
   const handleLogout = async () => {
     try {
       const token = await AsyncStorage.getItem('userToken');
-      const response = await fetch('http://localhost:3000/logout', {
+      const response = await apiFetch(ENDPOINTS.logout, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -39,7 +40,7 @@ export default function SettingsScreen() {
       try {
         const token = await AsyncStorage.getItem('userToken');
         if (!token) return;
-        const r = await fetch('http://localhost:3000/me', { headers: { Authorization: `Bearer ${token}` } });
+        const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
         if (r.ok) {
           const j = await r.json();
           setUser(j);
@@ -57,7 +58,7 @@ export default function SettingsScreen() {
     try {
       const token = await AsyncStorage.getItem('userToken');
       if (!token) throw new Error('Unauthorized');
-      const res = await fetch('http://localhost:3000/settings/email_prefs', {
+      const res = await apiFetch(ENDPOINTS.settingsEmailPrefs, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ notifications: val }),

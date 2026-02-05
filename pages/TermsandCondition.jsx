@@ -10,6 +10,7 @@ import {
   Alert, // Using Alert for a simple user notification
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const TermsAndConditionsScreen = () => {
   const navigation = useNavigation();
@@ -20,7 +21,7 @@ const TermsAndConditionsScreen = () => {
   const handleAcceptContinue = async () => {
     if (isAgreed) {
       try {
-        const response = await fetch('http://localhost:3000/users', {
+        const response = await apiFetch(ENDPOINTS.users, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function ChangePassword() {
   const navigation = useNavigation();
@@ -12,7 +13,7 @@ export default function ChangePassword() {
   const handleSubmit = async () => {
     try {
       const token = await AsyncStorage.getItem('userToken');
-      const res = await fetch('http://localhost:3000/settings/password', {
+      const res = await apiFetch(ENDPOINTS.settingsPassword, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

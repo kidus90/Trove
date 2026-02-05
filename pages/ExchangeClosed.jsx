@@ -17,6 +17,7 @@ import {
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 // --- Mock Data ---
 const swappedBook = {
@@ -30,9 +31,6 @@ const otherUser = {
   name: 'Alex',
   profilePicPlaceholder: require("../assets/babypic.png"), 
 };
-
-// --- Main Exchange Closed Screen Component ---
-const API_BASE_URL = 'http://localhost:3000';
 
 const ExchangeClosed = ({ route, navigation }) => {
   const params = route?.params || {};
@@ -85,7 +83,7 @@ const ExchangeClosed = ({ route, navigation }) => {
         setLoading(false);
         return;
       }
-      const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}/done`, {
+      const res = await apiFetch(ENDPOINTS.swapAgreementDone(swapAgreementId), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -114,7 +112,7 @@ const ExchangeClosed = ({ route, navigation }) => {
     if (pollRef.current) return;
     pollRef.current = setInterval(async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/swap_agreements/${swapAgreementId}`);
+        const res = await apiFetch(ENDPOINTS.swapAgreement(swapAgreementId));
         if (!res.ok) throw new Error('Failed to fetch agreement');
         const fresh = await res.json();
         if (fresh.status === 'closed') {

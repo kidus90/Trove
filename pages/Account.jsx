@@ -14,6 +14,7 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 // Helper to format amount for display
 const formatAmount = (amount) => {
@@ -40,7 +41,7 @@ const Account = () => {
           return;
         }
 
-        const res = await fetch('http://localhost:3000/me', {
+        const res = await apiFetch(ENDPOINTS.me, {
           headers: { 'Authorization': `Bearer ${token}` },
         });
 
@@ -146,7 +147,7 @@ const Account = () => {
                     setTransferLoading(true);
                     try {
                       const token = await AsyncStorage.getItem('userToken');
-                      const res = await fetch('http://localhost:3000/transfer', {
+                      const res = await apiFetch(ENDPOINTS.transfer, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                         body: JSON.stringify({ email: transferEmail, amount: amt }),
@@ -156,7 +157,7 @@ const Account = () => {
                         alert(j.errors ? j.errors.join('\n') : 'Transfer failed');
                       } else {
                         // refresh account data
-                        const newRes = await fetch('http://localhost:3000/me', {
+                        const newRes = await apiFetch(ENDPOINTS.me, {
                           headers: { Authorization: `Bearer ${token}` },
                         });
                         if (newRes.ok) {

@@ -14,6 +14,7 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Coin from '../components/Coin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
@@ -33,10 +34,10 @@ const My_Books = () => {
 
         // Get current user and their swap agreements
         const [meRes, swapsRes] = await Promise.all([
-          fetch('http://localhost:3000/me', {
+          apiFetch(ENDPOINTS.me, {
             headers: { 'Authorization': `Bearer ${token}` },
           }),
-          fetch('http://localhost:3000/my_swaps', {
+          apiFetch(ENDPOINTS.mySwaps, {
             headers: { 'Authorization': `Bearer ${token}` },
           }),
         ]);

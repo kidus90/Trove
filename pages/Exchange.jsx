@@ -14,7 +14,7 @@ import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Coin from '../components/Coin.jsx';
-
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const BOOK_COVER_WIDTH = (400 * 0.9) / 2 - 20; // Roughly half of card width minus margin
 const BOOK_COVER_HEIGHT = BOOK_COVER_WIDTH * 1.5; // Typical book aspect ratio
@@ -99,7 +99,7 @@ const Exchange = () => {
       return;
     }
     try {
-      const response = await fetch(`http://localhost:3000/swap_agreements/${swapAgreement.id}/confirm`, {
+      const response = await apiFetch(ENDPOINTS.swapAgreementConfirm(swapAgreement.id), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 // --- SAMPLE DATA ---
 const NEW_MATCHES = [
@@ -78,7 +79,7 @@ const ChatList = ({ navigation }) => {
 
       try {
         // Request chatlists related to the current user. Backend should filter by current user.
-        const response = await fetch(`http://localhost:3000/chatlists?user_id=${currentUserId}`, {
+        const response = await apiFetch(ENDPOINTS.chatlistsByUserId(currentUserId), {
           headers: { 'Authorization': `Bearer ${token}` },
         });
         const data = await response.json();

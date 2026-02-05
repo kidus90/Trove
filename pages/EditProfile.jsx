@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 export default function EditProfile() {
   const navigation = useNavigation();
@@ -14,7 +15,7 @@ export default function EditProfile() {
     (async () => {
       try {
         const token = await AsyncStorage.getItem('userToken');
-        const r = await fetch('http://localhost:3000/me', { headers: { Authorization: `Bearer ${token}` } });
+        const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
         if (r.ok) {
           const json = await r.json();
           setName(json.name || '');
@@ -29,7 +30,7 @@ export default function EditProfile() {
   const submit = async () => {
     try {
       const token = await AsyncStorage.getItem('userToken');
-      const res = await fetch('http://localhost:3000/settings/profile', {
+      const res = await apiFetch(ENDPOINTS.settingsProfile, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ name, username, email, profile_pic: profilePic }),

@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const Messages = ({ navigation, route }) => {
   const { swapId, userName, userImg } = route.params || {};
@@ -34,7 +35,7 @@ const Messages = ({ navigation, route }) => {
     if (!token || !currentUserId) return;
 
     try {
-      const response = await fetch(`http://localhost:3000/messages?swap_id=${swapId}`, {
+      const response = await apiFetch(ENDPOINTS.messagesBySwapId(swapId), {
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
@@ -60,7 +61,7 @@ const Messages = ({ navigation, route }) => {
     if (!token) return;
 
     try {
-      const response = await fetch('http://localhost:3000/messages', {
+      const response = await apiFetch(ENDPOINTS.messages, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
