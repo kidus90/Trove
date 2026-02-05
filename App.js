@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from '@react-navigation/stack';
@@ -23,6 +23,8 @@ import EditProfile from "./pages/EditProfile";
 import ChatList from "./pages/ChatList";
 import TermsandCondition from "./pages/TermsandCondition";
 import BookDetail from "./pages/BookDetail"
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ActivityIndicator, View } from 'react-native';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -92,8 +94,77 @@ function TabNavigator() {
 }
 
 export default function App() {
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [initialRoute, setInitialRoute] = useState('Login');
+  const navigationRef = useRef();
+  const [hasToken, setHasToken] = useState(false);
+  useEffect(() => {
+    (async () => {
+      try {
+        const token = await AsyncStorage.getItem('userToken');
+        if (token) {
+          setInitialRoute('MainTabs');
+          setHasToken(true);
+        } else {
+          setInitialRoute('Login');
+          setHasToken(false);
+        }
+      } catch (e) {
+        setInitialRoute('Login');
+      } finally {
+        setCheckingAuth(false);
+      }
+    })();
+  }, []);
+  const handleStateChange = useCallback(async (state) => {
+    try {
+      if (!state) return;
+      // find the deepest active route name (handles nested navigators)
+      const getActiveRouteName = (s) => {
+        const route = s.routes && s.routes[s.index];
+        if (!route) return null;
+        if (route.state) return getActiveRouteName(route.state);
+        return route.name;
+      };
+      const currentName = getActiveRouteName(state);
+      if (currentName) await AsyncStorage.setItem('lastRoute', currentName);
+    } catch (err) {
+      console.warn('Failed to persist nav state', err);
+    }
+  }, []);
+
+  const handleOnReady = useCallback(async () => {
+    try {
+      if (!hasToken) return;
+      const last = await AsyncStorage.getItem('lastRoute');
+      if (last && navigationRef.current) {
+        // navigate to last route if different
+        const cur = navigationRef.current.getCurrentRoute?.();
+        if (!cur || cur.name !== last) {
+          // if the last route is one of the tab screens, navigate into the Tab navigator
+          const TAB_SCREENS = ['Explore','My Books','My Swap','ChatList','Profile'];
+          if (TAB_SCREENS.includes(last)) {
+            navigationRef.current.navigate('MainTabs', { screen: last });
+          } else {
+            navigationRef.current.navigate(last);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to restore last route', err);
+    }
+  }, [hasToken]);
+
+  if (checkingAuth) {
+    return (
+      <View style={{flex:1,justifyContent:'center',alignItems:'center',backgroundColor:'#101622'}}>
+        <ActivityIndicator size="large" color="#61AFEF" />
+      </View>
+    );
+  }
+
   return (
-  <NavigationContainer>
+    <NavigationContainer ref={navigationRef} onStateChange={handleStateChange} onReady={handleOnReady}>
       <Stack.Navigator 
         screenOptions={{ 
           headerShown: false,
@@ -101,7 +172,7 @@ export default function App() {
             backgroundColor: '#101622',
           },
           headerTintColor: '#fff'}}
-        initialRouteName="Login">
+        initialRouteName={initialRoute}>
         
         {/* Tabs are the main entry */}
         <Stack.Screen name="MainTabs" component={TabNavigator} />
@@ -123,5 +194,5 @@ export default function App() {
         <Stack.Screen name="Details" component={BookDetail}/>
       </Stack.Navigator>
     </NavigationContainer>
-);
+  );
 }
