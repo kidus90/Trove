@@ -9,6 +9,7 @@ import {
   ScrollView,
   StatusBar,
   TextInput,
+  RefreshControl,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import Coin from '../components/Coin';
@@ -21,102 +22,106 @@ const My_Books = () => {
   const [searchText, setSearchText] = useState('');
   const [books, setBooks] = useState([]);   // all swaps mapped to "my books"
   const [filteredBooks, setFilteredBooks] = useState([]);
+  const [refreshing, setRefreshing] = useState(false);
   const navigation = useNavigation();
   const route = useRoute();
   const searchRef = useRef(null);
 
-  // Fetch swap agreements for the current user and map them into "my books"
-  useEffect(() => {
-    const fetchSwaps = async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        if (!token) return;
+  const fetchSwaps = React.useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) return;
 
-        // Get current user and their swap agreements
-        const [meRes, swapsRes] = await Promise.all([
-          apiFetch(ENDPOINTS.me, {
-            headers: { 'Authorization': `Bearer ${token}` },
-          }),
-          apiFetch(ENDPOINTS.mySwaps, {
-            headers: { 'Authorization': `Bearer ${token}` },
-          }),
-        ]);
+      const [meRes, swapsRes] = await Promise.all([
+        apiFetch(ENDPOINTS.me, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+        apiFetch(ENDPOINTS.mySwaps, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        }),
+      ]);
 
-        const meData = await meRes.json();
-        if (!meRes.ok) throw new Error('Failed to load user');
+      const meData = await meRes.json();
+      if (!meRes.ok) throw new Error('Failed to load user');
 
-        const swapsData = await swapsRes.json();
-        if (!swapsRes.ok) throw new Error('Failed to load swaps');
+      const swapsData = await swapsRes.json();
+      if (!swapsRes.ok) throw new Error('Failed to load swaps');
 
-        // Map swap agreements into a "my books" style list with both books
-        const mapped = swapsData.map((swap) => {
-          // Determine ownership by checking each book's owner_id
-          const book1OwnerId = swap.book1?.owner_id ?? swap.book1?.ownerId ?? null;
-          const book2OwnerId = swap.book2?.owner_id ?? swap.book2?.ownerId ?? null;
+      const mapped = swapsData.map((swap) => {
+        const book1OwnerId = swap.book1?.owner_id ?? swap.book1?.ownerId ?? null;
+        const book2OwnerId = swap.book2?.owner_id ?? swap.book2?.ownerId ?? null;
 
-          let myBook, otherBook, otherUser;
-          if (String(book1OwnerId) === String(meData.id)) {
-            myBook = swap.book1;
-            otherBook = swap.book2;
-            otherUser = swap.user2;
-          } else if (String(book2OwnerId) === String(meData.id)) {
-            myBook = swap.book2;
-            otherBook = swap.book1;
-            otherUser = swap.user1;
-          } else {
-            // Fallback to previous logic if owner_id not present
-            const swapUser1Id = swap.user1?.id ?? swap.user1;
-            const isUser1 = String(swapUser1Id) === String(meData.id);
-            myBook = isUser1 ? swap.book1 : swap.book2;
-            otherBook = isUser1 ? swap.book2 : swap.book1;
-            otherUser = isUser1 ? swap.user2 : swap.user1;
-          }
+        let myBook, otherBook, otherUser;
+        if (String(book1OwnerId) === String(meData.id)) {
+          myBook = swap.book1;
+          otherBook = swap.book2;
+          otherUser = swap.user2;
+        } else if (String(book2OwnerId) === String(meData.id)) {
+          myBook = swap.book2;
+          otherBook = swap.book1;
+          otherUser = swap.user1;
+        } else {
+          const swapUser1Id = swap.user1?.id ?? swap.user1;
+          const isUser1 = String(swapUser1Id) === String(meData.id);
+          myBook = isUser1 ? swap.book1 : swap.book2;
+          otherBook = isUser1 ? swap.book2 : swap.book1;
+          otherUser = isUser1 ? swap.user2 : swap.user1;
+        }
 
-          let statusLabel = 'Pending';
-          if (swap.status === 'active') statusLabel = 'In Progress';
-          if (swap.status === 'closed') statusLabel = 'Completed';
+        let statusLabel = 'Pending';
+        if (swap.status === 'active') statusLabel = 'In Progress';
+        if (swap.status === 'closed') statusLabel = 'Completed';
 
-          return {
-            id: swap.id,
-            // Use other user's book for filtering and display
+        return {
+          id: swap.id,
+          title: otherBook.title,
+          author: otherBook.author,
+          status: statusLabel,
+          owner: { username: otherUser?.name || otherUser?.username },
+          cover: otherBook.image_url,
+          myBookTitle: myBook.title,
+          myBookAuthor: myBook.author,
+          otherBookTitle: otherBook.title,
+          otherBookAuthor: otherBook.author,
+          otherUserName: otherUser.name,
+          myBookImage: myBook.image_url,
+          otherBookData: {
+            id: otherBook.id,
             title: otherBook.title,
             author: otherBook.author,
+            owner: { username: otherUser.name },
             status: statusLabel,
-            owner: { username: otherUser?.name || otherUser?.username },
             cover: otherBook.image_url,
-            myBookTitle: myBook.title,
-            myBookAuthor: myBook.author,
-            otherBookTitle: otherBook.title,
-            otherBookAuthor: otherBook.author,
-            otherUserName: otherUser.name,
-            myBookImage: myBook.image_url,
-            // Other book object for Details page (BookDetail will fetch full details by ID)
-            otherBookData: {
-              id: otherBook.id,
-              title: otherBook.title,
-              author: otherBook.author,
-              owner: { username: otherUser.name },
-              status: statusLabel,
-              cover: otherBook.image_url,
-              genre: otherBook.genre,
-              condition: otherBook.condition,
-              year: otherBook.year,
-              price: otherBook.price,
-              description: otherBook.description || 'No description available.',
-            },
-            swapAgreement: swap,
-          };
-        });
+            genre: otherBook.genre,
+            condition: otherBook.condition,
+            year: otherBook.year,
+            price: otherBook.price,
+            description: otherBook.description || 'No description available.',
+          },
+          swapAgreement: swap,
+        };
+      });
 
-        setBooks(mapped);
-        setFilteredBooks(mapped);
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    fetchSwaps();
+      setBooks(mapped);
+      setFilteredBooks(mapped);
+    } catch (err) {
+      console.error(err);
+    }
   }, []);
+
+  // Fetch swap agreements for the current user and map them into "my books"
+  useEffect(() => {
+    fetchSwaps();
+  }, [fetchSwaps]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchSwaps();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchSwaps]);
 
   // Process incoming completed swap from other screens
   useEffect(() => {
@@ -230,7 +235,10 @@ const My_Books = () => {
       </View>
 
       {/* Book List */}
-      <ScrollView contentContainerStyle={styles.listContent}>
+      <ScrollView
+        contentContainerStyle={styles.listContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         {filteredBooks.length > 0 ? (
           filteredBooks.map((item) => (
             <View key={item.id} style={styles.card}>

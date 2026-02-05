@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, Linking, Alert } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Switch, ScrollView, RefreshControl, Linking, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch, ENDPOINTS } from '../api/app';
@@ -8,6 +8,7 @@ export default function SettingsScreen() {
   const navigation = useNavigation();
   const [pushNotifications, setPushNotifications] = React.useState(true);
   const [darkMode, setDarkMode] = React.useState(true);
+  const [refreshing, setRefreshing] = React.useState(false);
 
   const handleLogout = async () => {
     try {
@@ -35,23 +36,33 @@ export default function SettingsScreen() {
   const [user, setUser] = React.useState(null);
   const goEditProfile = () => navigation.navigate('EditProfile', { user });
 
-  React.useEffect(() => {
-    (async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        if (!token) return;
-        const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
-        if (r.ok) {
-          const j = await r.json();
-          setUser(j);
-          // initialize switches from settings if available
-          if (j.settings) {
-            setPushNotifications(!!j.settings.notifications);
-          }
+  const loadUser = React.useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) return;
+      const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
+      if (r.ok) {
+        const j = await r.json();
+        setUser(j);
+        if (j.settings) {
+          setPushNotifications(!!j.settings.notifications);
         }
-      } catch (e) {}
-    })();
+      }
+    } catch (e) {}
   }, []);
+
+  React.useEffect(() => {
+    loadUser();
+  }, [loadUser]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await loadUser();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadUser]);
 
   const handleToggleNotifications = async (val) => {
     setPushNotifications(val);
@@ -99,7 +110,10 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+    >
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerText}>⚙️ Settings</Text>

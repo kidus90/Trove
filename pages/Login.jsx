@@ -4,8 +4,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  ScrollView,
+  RefreshControl,
   StyleSheet,
 } from "react-native";
+
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -43,9 +46,23 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            setRefreshing(false);
+          }}
+          tintColor="#fff"
+        />
+      }
+    >
       {/* Book Icon */}
       <Ionicons name="book" size={48} color="#4A90E2" style={styles.icon} />
 
@@ -110,7 +127,7 @@ export default function LoginScreen() {
           <Text style={styles.signupLink}> Sign Up</Text>
         </TouchableOpacity>
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 

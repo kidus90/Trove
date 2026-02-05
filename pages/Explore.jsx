@@ -5,6 +5,7 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   StyleSheet,
   Image,
 } from 'react-native';
@@ -36,11 +37,13 @@ export default function ExploreApp({ route }) {
   const [books, setBooks] = useState(mockBooks); // visible (filtered) books
   const [allBooks, setAllBooks] = useState([]); // full books list from server
   const [query, setQuery] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
   const [currentScreen, setCurrentScreen] = useState('explore'); // 'explore' or 'details'
   const [selectedBook, setSelectedBook] = useState(null);
   const [activeFilter, setActiveFilter] = useState('For You');
   const [activeGenre, setActiveGenre] = useState('All');
   const searchRef = useRef(null);
+
   // Fetch full list once and filter locally
   const fetchBooks = React.useCallback(async () => {
     try {
@@ -71,6 +74,15 @@ export default function ExploreApp({ route }) {
       return () => clearTimeout(t);
     }
   }, [route && route.params && route.params.focusSearch, fetchBooks]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchBooks();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchBooks]);
 
   // Debounced client-side filtering (supports genre + search text)
   React.useEffect(() => {
@@ -108,8 +120,13 @@ export default function ExploreApp({ route }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-        
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 120 }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
+        }
+      >
         {/* Header */}
         <View style={styles.header}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

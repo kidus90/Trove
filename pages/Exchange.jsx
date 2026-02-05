@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   StatusBar,
   TextInput,
 } from 'react-native';
@@ -48,6 +49,7 @@ const Exchange = () => {
   const route = useRoute();
   const navigation = useNavigation();
   const { swapAgreement } = route.params || {};
+  const [refreshing, setRefreshing] = useState(false);
   // Completed swaps passed from other screens (e.g., ExchangeClosed)
   const [completedSwaps, setCompletedSwaps] = useState([]);
 
@@ -123,6 +125,11 @@ const Exchange = () => {
     }
   };
 
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setRefreshing(false);
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
@@ -149,7 +156,10 @@ const Exchange = () => {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.scrollViewContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         {/* User & Book Swap Section */}
         <View style={styles.swapSection}>
           {/* User You */}

@@ -1,41 +1,44 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
 
 const Coin = () => {
   const navigation = useNavigation();
   const [points, setPoints] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchUserPoints = async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        if (!token) {
+  useFocusEffect(
+    useCallback(() => {
+      const fetchUserPoints = async () => {
+        try {
+          const token = await AsyncStorage.getItem('userToken');
+          if (!token) {
+            setLoading(false);
+            return;
+          }
+
+          const response = await apiFetch(ENDPOINTS.me, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+          const userData = await response.json();
+          if (response.ok) {
+            setPoints(userData.points || 0);
+          }
+        } catch (error) {
+          console.error('Error fetching user points:', error);
+        } finally {
           setLoading(false);
-          return;
         }
+      };
 
-        const response = await fetch('http://localhost:3000/me', {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-        const userData = await response.json();
-        if (response.ok) {
-          setPoints(userData.points || 0);
-        }
-      } catch (error) {
-        console.error('Error fetching user points:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserPoints();
-  }, []);
+      fetchUserPoints();
+    }, [])
+  );
 
   return (
     <TouchableOpacity onPress={() => navigation.navigate('Account')}>

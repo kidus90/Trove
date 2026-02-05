@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
+  RefreshControl,
   Modal,
   TextInput,
   KeyboardAvoidingView,
@@ -29,38 +30,47 @@ const Account = () => {
     const [transferEmail, setTransferEmail] = useState('');
     const [transferAmount, setTransferAmount] = useState('');
     const [transferLoading, setTransferLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = React.useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) {
+        console.warn('No auth token found for /me request');
+        setAccountData({ points: 0, recent_transactions: [] });
+        return;
+      }
+
+      const res = await apiFetch(ENDPOINTS.me, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        console.error('Failed to fetch /me:', res.status);
+        setAccountData({ points: 0, recent_transactions: [] });
+        return;
+      }
+
+      const data = await res.json();
+      setAccountData(data);
+    } catch (err) {
+      console.error('Failed to load account data:', err);
+      setAccountData({ points: 0, recent_transactions: [] });
+    }
+  }, []);
 
   useEffect(() => {
-    // use the authenticated 'me' endpoint which returns current user data
-    const load = async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        if (!token) {
-          console.warn('No auth token found for /me request');
-          setAccountData({ points: 0, recent_transactions: [] });
-          return;
-        }
-
-        const res = await apiFetch(ENDPOINTS.me, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-
-        if (!res.ok) {
-          console.error('Failed to fetch /me:', res.status);
-          setAccountData({ points: 0, recent_transactions: [] });
-          return;
-        }
-
-        const data = await res.json();
-        setAccountData(data);
-      } catch (err) {
-        console.error('Failed to load account data:', err);
-        setAccountData({ points: 0, recent_transactions: [] });
-      }
-    };
-
     load();
-  }, []);
+  }, [load]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [load]);
 
   if (!accountData) {
     return (
@@ -78,7 +88,10 @@ const Account = () => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
 
-      <ScrollView contentContainerStyle={styles.scrollViewContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         {/* Current Trover Points */}
         <View style={styles.pointsSection}>
           <Text style={styles.currentPointsText}>

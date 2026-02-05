@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   Image,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -13,15 +14,31 @@ import { apiFetch, ENDPOINTS } from '../api/app';
 export default function BookDetail({ route, navigation }) {
   const [book, setBook] = useState(route?.params?.book || null);
   const swapAgreement = route?.params?.swapAgreement;
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    if (book?.id) {
-      apiFetch(ENDPOINTS.book(book.id))
-        .then((res) => res.json())
-        .then((data) => setBook(data))
-        .catch((err) => console.error(err));
+  const fetchBook = React.useCallback(async () => {
+    if (!book?.id) return;
+    try {
+      const res = await apiFetch(ENDPOINTS.book(book.id));
+      const data = await res.json();
+      setBook(data);
+    } catch (err) {
+      console.error(err);
     }
   }, [book?.id]);
+
+  useEffect(() => {
+    fetchBook();
+  }, [fetchBook]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchBook();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [fetchBook]);
 
   const handleExchange = () => {
     const agreementStatus = swapAgreement?.status || book?.status;
@@ -63,7 +80,9 @@ export default function BookDetail({ route, navigation }) {
         </TouchableOpacity>
       </View>
 
-      <ScrollView>
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         {/* Image area */}
         <View style={styles.imageArea}>
           {book.image_url ? (

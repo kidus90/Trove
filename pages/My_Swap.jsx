@@ -9,7 +9,10 @@ import {
   TouchableOpacity,
   StatusBar,
   ActivityIndicator,
+  ScrollView,
+  RefreshControl,
 } from "react-native";
+
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
@@ -26,6 +29,7 @@ const My_Swap = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     fetchBooks();
@@ -58,6 +62,15 @@ const My_Swap = () => {
       setLoading(false);
     }
   };
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchBooks();
+    } finally {
+      setRefreshing(false);
+    }
+  }, []);
 
   const handleSwapAction = async (actionType) => {
     try {
@@ -158,97 +171,104 @@ const My_Swap = () => {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#101622" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <Icon name="book-open-variant" size={24} color="#6492e8ff" />
-          <Text style={styles.headerTitle}>Trove</Text>
-        </View>
-        <View style={styles.headerRight}>
-          <Coin />
-        </View>
-      </View>
+      <ScrollView
+        style={{ flex: 1, width: '100%' }}
+        contentContainerStyle={{ alignItems: 'center', paddingBottom: 30 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
 
-      {hasBooksLeft ? (
-        <>
-          {/* Card */}
-          <View style={styles.card}>
-            <TouchableOpacity style={styles.infoButton}>
-              <Icon name="information-outline" size={20} color="#C4C4C4" />
-            </TouchableOpacity>
-            <LinearGradient
-              colors={["#FFFFFFCF", "#FFFFFF00"]}
-              style={styles.gradientOverlay}
-            />
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Icon name="book-open-variant" size={24} color="#6492e8ff" />
+            <Text style={styles.headerTitle}>Trove</Text>
+          </View>
+          <View style={styles.headerRight}>
+            <Coin />
+          </View>
+        </View>
 
-            <View style={styles.imageWrapper}>
-              <Image
-                source={{ uri: currentBook.image_url }}
-                style={styles.cardImage}
-                resizeMode="cover"
+        {hasBooksLeft ? (
+          <>
+            {/* Card */}
+            <View style={styles.card}>
+              <TouchableOpacity style={styles.infoButton}>
+                <Icon name="information-outline" size={20} color="#C4C4C4" />
+              </TouchableOpacity>
+              <LinearGradient
+                colors={["#FFFFFFCF", "#FFFFFF00"]}
+                style={styles.gradientOverlay}
               />
-            </View>
 
-            <View style={styles.userInfoOverlay}>
-              <View style={styles.userRow}>
+              <View style={styles.imageWrapper}>
                 <Image
-                  source={require("../assets/babypic.png")}
-                  style={styles.userProfilePic}
+                  source={{ uri: currentBook.image_url }}
+                  style={styles.cardImage}
+                  resizeMode="cover"
                 />
-                <View style={styles.userInfoText}>
-                  <Text style={styles.userName}>{currentBook.owner?.name || 'Unknown User'}</Text>
-                  <Text style={styles.userDistance}>• Available</Text>
+              </View>
+
+              <View style={styles.userInfoOverlay}>
+                <View style={styles.userRow}>
+                  <Image
+                    source={require("../assets/babypic.png")}
+                    style={styles.userProfilePic}
+                  />
+                  <View style={styles.userInfoText}>
+                    <Text style={styles.userName}>{currentBook.owner?.name || 'Unknown User'}</Text>
+                    <Text style={styles.userDistance}>• Available</Text>
+                  </View>
+                </View>
+                <View style={styles.bookOverlayDetails}>
+                  <Text style={styles.bookTitle}>{currentBook.title}</Text>
+                  <Text style={styles.bookAuthor}>{currentBook.author}</Text>
                 </View>
               </View>
-              <View style={styles.bookOverlayDetails}>
-                <Text style={styles.bookTitle}>{currentBook.title}</Text>
-                <Text style={styles.bookAuthor}>{currentBook.author}</Text>
-              </View>
             </View>
-          </View>
 
-          <TouchableOpacity style={styles.conditionTag}>
-            <Text style={styles.conditionText}>
-              {currentBook.condition === 0 ? 'Poor' : 
-               currentBook.condition === 1 ? 'Fair' : 
-               currentBook.condition === 2 ? 'Good' : 
-               currentBook.condition === 3 ? 'Very Good' : 
-               currentBook.condition === 4 ? 'Like New' : 'Unknown'}
+            <TouchableOpacity style={styles.conditionTag}>
+              <Text style={styles.conditionText}>
+                {currentBook.condition === 0 ? 'Poor' : 
+                 currentBook.condition === 1 ? 'Fair' : 
+                 currentBook.condition === 2 ? 'Good' : 
+                 currentBook.condition === 3 ? 'Very Good' : 
+                 currentBook.condition === 4 ? 'Like New' : 'Unknown'}
+              </Text>
+            </TouchableOpacity>
+
+            <View style={styles.actionButtonsContainer}>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.actionButtonRed]}
+                onPress={() => handleSwapAction('dislike')}
+              >
+                <Icon name="close" size={24} color="white" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.actionButton,
+                  styles.actionButtonBlue,
+                  styles.actionButtonLarge,
+                ]}
+                onPress={() => handleSwapAction('like')}
+              >
+                <Icon name="heart-outline" size={32} color="white" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.actionButton, styles.actionButtonYellow]}
+                onPress={() => handleSwapAction('saved')}
+              >
+                <Icon name="star-outline" size={24} color="white" />
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <View style={styles.noBooksContainer}>
+            <Text style={styles.noBooksText}>
+              Sorry, there are currently no available books to swap.
             </Text>
-          </TouchableOpacity>
-
-          <View style={styles.actionButtonsContainer}>
-            <TouchableOpacity
-              style={[styles.actionButton, styles.actionButtonRed]}
-              onPress={() => handleSwapAction('dislike')}
-            >
-              <Icon name="close" size={24} color="white" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.actionButton,
-                styles.actionButtonBlue,
-                styles.actionButtonLarge,
-              ]}
-              onPress={() => handleSwapAction('like')}
-            >
-              <Icon name="heart-outline" size={32} color="white" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionButton, styles.actionButtonYellow]}
-              onPress={() => handleSwapAction('saved')}
-            >
-              <Icon name="star-outline" size={24} color="white" />
-            </TouchableOpacity>
           </View>
-        </>
-      ) : (
-        <View style={styles.noBooksContainer}>
-          <Text style={styles.noBooksText}>
-            Sorry, there are currently no available books to swap.
-          </Text>
-        </View>
-      )}
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 };

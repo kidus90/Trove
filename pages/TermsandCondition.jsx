@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  RefreshControl,
   SafeAreaView,
   StatusBar,
   Alert, // Using Alert for a simple user notification
@@ -17,6 +18,7 @@ const TermsAndConditionsScreen = () => {
   const route = useRoute();
   const { name, email, password, password_confirmation } = route.params || {};
   const [isAgreed, setIsAgreed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const handleAcceptContinue = async () => {
     if (isAgreed) {
@@ -73,6 +75,16 @@ const TermsAndConditionsScreen = () => {
         <ScrollView
           style={styles.contentScrollView}
           contentContainerStyle={styles.contentScrollViewContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                setRefreshing(false);
+              }}
+              tintColor="#fff"
+            />
+          }
         >
           <View style={styles.termsCard}>
             {/* Section 1: Introduction to 'Trover Points' */}

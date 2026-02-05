@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView, RefreshControl } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { apiFetch, ENDPOINTS } from '../api/app';
@@ -10,22 +10,33 @@ export default function EditProfile() {
   const [username, setUsername] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [profilePic, setProfilePic] = React.useState('');
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const loadMe = React.useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
+      if (r.ok) {
+        const json = await r.json();
+        setName(json.name || '');
+        setEmail(json.email || '');
+        setUsername(json.username || json.email || '');
+      }
+    } catch (e) {}
+  }, []);
 
   React.useEffect(() => {
-    (async () => {
-      try {
-        const token = await AsyncStorage.getItem('userToken');
-        const r = await apiFetch(ENDPOINTS.me, { headers: { Authorization: `Bearer ${token}` } });
-        if (r.ok) {
-          const json = await r.json();
-          setName(json.name || '');
-          setEmail(json.email || '');
-          // username may be email if not set
-          setUsername(json.username || json.email || '');
-        }
-      } catch (e) {}
-    })();
-  }, []);
+    loadMe();
+  }, [loadMe]);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await loadMe();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [loadMe]);
 
   const submit = async () => {
     try {
@@ -48,7 +59,11 @@ export default function EditProfile() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+    >
       <Text style={styles.label}>Name</Text>
       <TextInput value={name} onChangeText={setName} style={styles.input} />
       <Text style={styles.label}>Username</Text>
@@ -61,7 +76,7 @@ export default function EditProfile() {
       <TouchableOpacity style={styles.button} onPress={submit}>
         <Text style={styles.buttonText}>Save profile</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 

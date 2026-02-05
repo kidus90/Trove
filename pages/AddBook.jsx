@@ -6,6 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   SafeAreaView,
   Dimensions,
 } from 'react-native';
@@ -20,6 +21,8 @@ const ListBookScreen = () => {
   const navigation = useNavigation();
   const [selectedGenre, setSelectedGenre] = useState('Fiction');
   const [selectedCondition, setSelectedCondition] = useState('Good');
+  const [refreshing, setRefreshing] = useState(false);
+
   const [imageURL, setImageURL] = useState('');
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
@@ -85,6 +88,7 @@ const ListBookScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
+
       {/* --- HEADER --- */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -94,8 +98,21 @@ const ListBookScreen = () => {
         <View style={{ width: 24 }} /> {/* Spacer to center title */}
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
-        
+      <ScrollView
+        contentContainerStyle={styles.scrollBody}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              setRefreshing(false);
+            }}
+            tintColor="#fff"
+          />
+        }
+      >
+
         {/* --- ADD BOOK COVER --- */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>ADD BOOK COVER</Text>

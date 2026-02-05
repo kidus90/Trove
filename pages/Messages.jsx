@@ -11,6 +11,7 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
+  RefreshControl,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,6 +23,7 @@ const Messages = ({ navigation, route }) => {
   const scrollViewRef = useRef();
   const [chatMessages, setChatMessages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (swapId) {
@@ -52,6 +54,15 @@ const Messages = ({ navigation, route }) => {
       setLoading(false);
     }
   };
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await fetchMessages();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [swapId]);
 
   const handleSendMessage = async (textToSend) => {
     const text = textToSend || message;
@@ -116,6 +127,7 @@ const Messages = ({ navigation, route }) => {
           style={styles.messagesContainer}
           contentContainerStyle={{ paddingBottom: 20 }}
           onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
         >
           {chatMessages.map((msg) => (
             <View key={msg.id}>

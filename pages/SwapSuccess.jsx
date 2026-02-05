@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   StatusBar,
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from "@expo/vector-icons";
@@ -34,6 +35,13 @@ const meetup = {
 
 // --- Main Swap Success Screen Component ---
 const SwapSuccess = () => {
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setRefreshing(false);
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1A202C" />
@@ -43,7 +51,10 @@ const SwapSuccess = () => {
         <Text style={styles.headerTitle}>Confirmation</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollViewContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         {/* Success Icon */}
         <View style={styles.successIconContainer}>
           <Icon name="check" size={50} color="white" />

@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  RefreshControl,
   TextInput,
   Alert,
   ActivityIndicator,
@@ -51,7 +52,13 @@ const ExchangeClosed = ({ route, navigation }) => {
   const [reviewText, setReviewText] = useState(params.initialReview || '');
   const [loading, setLoading] = useState(false);
   const [waitingForOther, setWaitingForOther] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const pollRef = useRef(null);
+
+  const onRefresh = React.useCallback(() => {
+    setRefreshing(true);
+    setRefreshing(false);
+  }, []);
 
   // Resolve image sources: accept either local require (coverImage) or remote `image_url`/`image` fields
   const coverSource = swappedBook?.image_url
@@ -148,7 +155,10 @@ const ExchangeClosed = ({ route, navigation }) => {
         <Icon name="close" size={24} color="#C4C4C4" />
       </TouchableOpacity>
 
-      <ScrollView contentContainerStyle={styles.scrollViewContent}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}
+      >
         <View style={styles.checkIconContainer}>
           <Icon name="check" size={40} color="white" />
         </View>

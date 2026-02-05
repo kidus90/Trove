@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView, RefreshControl } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { apiFetch, ENDPOINTS } from '../api/app';
@@ -9,6 +9,7 @@ export default function ChangePassword() {
   const [currentPassword, setCurrentPassword] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [passwordConfirmation, setPasswordConfirmation] = React.useState('');
+  const [refreshing, setRefreshing] = React.useState(false);
 
   const handleSubmit = async () => {
     try {
@@ -34,7 +35,20 @@ export default function ChangePassword() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            setRefreshing(false);
+          }}
+          tintColor="#fff"
+        />
+      }
+    >
       <Text style={styles.label}>Current password</Text>
       <TextInput secureTextEntry value={currentPassword} onChangeText={setCurrentPassword} style={styles.input} />
       <Text style={styles.label}>New password</Text>
@@ -45,7 +59,7 @@ export default function ChangePassword() {
       <TouchableOpacity style={styles.button} onPress={handleSubmit}>
         <Text style={styles.buttonText}>Change password</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 }
 
