@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -8,104 +8,62 @@ import {
   ScrollView,
   SafeAreaView,
   TouchableOpacity,
-  StatusBar
+  StatusBar,
+  RefreshControl
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- SAMPLE DATA ---
-const NEW_MATCHES = [
-  {
-    id: '1',
-    name: 'Sarah Jenkins',
-    type: 'Wants',
-    subject: 'Intro to Biology',
-    time: '2h ago',
-    online: true,
-    image: 'https://i.pravatar.cc/150?u=sarah',
-  },
-  {
-    id: '2',
-    name: 'Mike Chen',
-    type: 'Has',
-    subject: 'Macroeconomics',
-    time: '5h ago',
-    online: false,
-    image: 'https://i.pravatar.cc/150?u=mike',
-  },
-];
-
-const RECENT_CHATS = [
-  {
-    id: '101',
-    name: 'Jessica Doe',
-    msg: 'Hey, is the Chemistry book still...',
-    time: '1d',
-    read: false,
-    image: 'https://i.pravatar.cc/150?u=jessica',
-  },
-  {
-    id: '102',
-    name: 'David Kim',
-    msg: 'Thanks for the swap!',
-    time: '2d',
-    read: true,
-    image: 'https://i.pravatar.cc/150?u=david',
-  },
-  {
-    id: '103',
-    name: 'Emily Watson',
-    msg: 'Swapping: Art History 101',
-    time: '4d',
-    read: false,
-    image: 'https://i.pravatar.cc/150?u=emily',
-  },
-];
+const NEW_MATCHES = [ /* ... same as before ... */ ];
+const RECENT_CHATS = [ /* ... same as before ... */ ];
 
 const ChatList = ({ navigation }) => {
   const [chats, setChats] = useState([]);
   const [allChats, setAllChats] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false); // NEW
   const [query, setQuery] = useState('');
   const [filteredChats, setFilteredChats] = useState([]);
   const [filteredMatches, setFilteredMatches] = useState(NEW_MATCHES);
 
-  useEffect(() => {
-    const fetchChats = async () => {
-      const token = await AsyncStorage.getItem('userToken');
-      const currentUserId = await AsyncStorage.getItem('userId');
-      if (!token || !currentUserId) return;
+  // Fetch function reused for refresh
+  const fetchChats = useCallback(async () => {
+    const token = await AsyncStorage.getItem('userToken');
+    const currentUserId = await AsyncStorage.getItem('userId');
+    if (!token || !currentUserId) return;
 
-      try {
-        // Request chatlists related to the current user. Backend should filter by current user.
-        const response = await fetch(`http://localhost:3000/chatlists?user_id=${currentUserId}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-        const data = await response.json();
+    try {
+      setRefreshing(true);
+      const response = await fetch(`http://localhost:3000/chatlists?user_id=${currentUserId}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
 
-        // Normalize items to expected shape used by the UI
-        const normalized = data.map((c) => ({
-          swap_id: c.swap_agreement_id || c.swap_id || c.swapAgreementId,
-          other_user: c.user1 && c.user1.id.toString() === currentUserId ? c.user2 : c.user1,
-          last_message: c.last_message || c.lastMessage || null,
-          unread_count: c.unread_count || 0,
-        }));
+      const normalized = data.map((c) => ({
+        swap_id: c.swap_agreement_id || c.swap_id || c.swapAgreementId,
+        other_user: c.user1 && c.user1.id.toString() === currentUserId ? c.user2 : c.user1,
+        last_message: c.last_message || c.lastMessage || null,
+        unread_count: c.unread_count || 0,
+      }));
 
-        setChats(normalized);
-        setAllChats(normalized);
-        setFilteredChats(normalized);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchChats();
+      setChats(normalized);
+      setAllChats(normalized);
+      setFilteredChats(normalized);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  // Filter matches and chats when query changes
-  React.useEffect(() => {
+  useEffect(() => {
+    fetchChats();
+  }, [fetchChats]);
+
+  // Filter logic remains the same
+  useEffect(() => {
     const q = (query || '').trim().toLowerCase();
     if (q === '') {
       setFilteredChats(allChats);
@@ -124,7 +82,6 @@ const ChatList = ({ navigation }) => {
     setFilteredChats(cc);
   }, [query, allChats]);
 
-  // Navigation function to open MessagesDetail
   const openChat = (chat) => {
     const other = chat.other_user || {};
     navigation.navigate('MessagesDetail', {
@@ -163,13 +120,18 @@ const ChatList = ({ navigation }) => {
         )}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={fetchChats} tintColor="#fff" />
+        }
+      >
         {/* MESSAGES SECTION */}
         <Text style={styles.sectionTitle}>Messages</Text>
         {filteredChats.map((item) => (
           <TouchableOpacity 
-          key={item.swap_id}
-          style={styles.messageItem} 
+            key={item.swap_id}
+            style={styles.messageItem} 
             onPress={() => openChat(item)}
           >
             <Image source={{ uri: item.other_user?.profile_pic || `https://i.pravatar.cc/150?u=${(item.other_user?.name || '').toLowerCase().replace(/\s+/g, '')}` }} style={styles.avatar} />
@@ -193,9 +155,15 @@ const ChatList = ({ navigation }) => {
         <Text style={styles.footerText}>Keep swiping to find more books!</Text>
         <View style={{ height: 100 }} /> 
       </ScrollView>
+
+      {/* Optional Floating Refresh Button */}
+      <TouchableOpacity style={styles.fab} onPress={fetchChats}>
+        <MaterialCommunityIcons name="refresh" size={28} color="#3B82F6" />
+      </TouchableOpacity>
     </SafeAreaView>
   );
 };
+
 
 const styles = StyleSheet.create({
   container: {
