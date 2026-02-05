@@ -107,10 +107,6 @@ export default function LoginScreen() {
         <Text style={styles.loginText}>Log In</Text>
       </TouchableOpacity>
 
-      {/* Or Continue With */}
-      <Text style={styles.or}>Or continue with</Text>
-
-
       {/* Sign Up Prompt */}
       <Text style={styles.signup}>
         Don't have an account?
@@ -162,7 +158,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#333",
     paddingHorizontal: 14,
-    marginBottom: 8,
+    marginBottom: 20,
   },
   passwordInput: {
     flex: 1,
