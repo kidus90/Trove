@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { apiFetch, ENDPOINTS } from '../api/app';
 
 const Messages = ({ navigation, route }) => {
@@ -25,11 +26,13 @@ const Messages = ({ navigation, route }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    if (swapId) {
-      fetchMessages();
-    }
-  }, [swapId]);
+  useFocusEffect(
+    useCallback(() => {
+      if (swapId) {
+        fetchMessages();
+      }
+    }, [swapId])
+  );
 
   const fetchMessages = async () => {
     const token = await AsyncStorage.getItem('userToken');

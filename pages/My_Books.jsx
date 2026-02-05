@@ -1,4 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import { useNavigation, useFocusEffect, useRoute} from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { apiFetch, ENDPOINTS } from '../api/app';
+import Coin from '../components/Coin';
 import {
   SafeAreaView,
   StyleSheet,
@@ -11,11 +16,6 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-import Coin from '../components/Coin';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { apiFetch, ENDPOINTS } from '../api/app';
 
 const My_Books = () => {
   const [activeTab, setActiveTab] = useState('Pending');
@@ -109,10 +109,12 @@ const My_Books = () => {
     }
   }, []);
 
-  // Fetch swap agreements for the current user and map them into "my books"
-  useEffect(() => {
-    fetchSwaps();
-  }, [fetchSwaps]);
+  // Fetch swap agreements for current user and map them into "my books"
+  useFocusEffect(
+    useCallback(() => {
+      fetchSwaps();
+    }, [fetchSwaps])
+  );
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -288,8 +290,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: 50,
     paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingVertical: 2,
   },
   headerTitle: {
     fontSize: 20,
