@@ -54,4 +54,4 @@ services:
     envVars:
       # Public URL of trove-api. Expo bakes it into the bundle at build time.
       - key: EXPO_PUBLIC_API_BASE_URL
-        value: https://trove-api.onrender.com
+        value: https://trove-api-1css.onrender.com

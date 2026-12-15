@@ -95,7 +95,7 @@ jobs:
       - name: Export web bundle
         run: npx expo export --platform web
         env:
-          EXPO_PUBLIC_API_BASE_URL: https://trove-api.onrender.com
+          EXPO_PUBLIC_API_BASE_URL: https://trove-api-1css.onrender.com
 
   docker:
     name: Docker images and smoke test
