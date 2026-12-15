@@ -11,6 +11,7 @@ development:
 test:
   <<: *default
 
+# Production uses an in-process memory store (see config/environments/production.rb),
+# so Solid Cache has no separate database to connect to.
 production:
-  database: cache
   <<: *default
