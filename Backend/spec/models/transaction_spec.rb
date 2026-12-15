@@ -20,10 +20,9 @@ RSpec.describe Transaction, type: :model do
       expect(transaction.errors[:amount]).to include("can't be blank")
     end
 
-    it "is invalid with a negative amount" do
+    it "is valid with a negative amount (point deductions are stored as negative transactions)" do
       transaction.amount = -50
-      expect(transaction).not_to be_valid
-      expect(transaction.errors[:amount]).to include("must be greater than 0")
+      expect(transaction).to be_valid
     end
 
     it "is invalid without a transaction_type" do
@@ -41,7 +40,7 @@ RSpec.describe Transaction, type: :model do
     it "is invalid with zero amount" do
       transaction.amount = 0
       expect(transaction).not_to be_valid
-      expect(transaction.errors[:amount]).to include("must be greater than 0")
+      expect(transaction.errors[:amount]).to include("must be other than 0")
     end
 
     it "is valid with positive amount" do

@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const envBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://10.46.101.26:3000';
+// Set EXPO_PUBLIC_API_BASE_URL at build time (Render, Docker) or in a local .env file.
+// For a phone on your LAN, use your computer's IP, e.g. http://192.168.1.10:3000
+const envBaseUrl = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:3000';
 
-export const API_BASE_URL = 'http://localhost:3000' || envBaseUrl ;
+export const API_BASE_URL = envBaseUrl.replace(/\/+$/, '');
 
 if (__DEV__) {
   console.log('🔗 API_BASE_URL resolved to:', API_BASE_URL);

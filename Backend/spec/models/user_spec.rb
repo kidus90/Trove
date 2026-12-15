@@ -21,8 +21,8 @@ RSpec.describe User, type: :model do
     end
 
     it "is invalid with a duplicate email" do
-      create(:user, email: "duplicate@bitscollege.edu")
-      duplicate_user = build(:user, email: "duplicate@bitscollege.edu")
+      create(:user, email: "duplicate@bitscollege.edu.et")
+      duplicate_user = build(:user, email: "duplicate@bitscollege.edu.et")
       expect(duplicate_user).not_to be_valid
       expect(duplicate_user.errors[:email]).to include("has already been taken")
     end
@@ -46,7 +46,7 @@ RSpec.describe User, type: :model do
     end
 
     it "is valid with correct email format" do
-      user.email = "test@bitscollege.edu"
+      user.email = "test@bitscollege.edu.et"
       expect(user).to be_valid
     end
 

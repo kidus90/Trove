@@ -1,0 +1,121 @@
+name: CI
+
+# Runs on every pull request and on pushes to main.
+# Render deploys main automatically once all of these checks pass
+# (autoDeployTrigger: checksPass in render.yaml).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-test:
+    name: Backend tests (RSpec + Postgres)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: trove
+          POSTGRES_PASSWORD: trove
+          POSTGRES_DB: trove_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U trove"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RAILS_ENV: test
+      CI: "true"
+      DATABASE_URL: postgres://trove:trove@localhost:5432/trove_test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+          working-directory: Backend
+
+      - name: Load database schema
+        run: bin/rails db:schema:load
+
+      - name: Run RSpec
+        run: bundle exec rspec
+
+  backend-lint:
+    name: Backend lint and security scan (report only)
+    runs-on: ubuntu-latest
+    # Existing code has style offenses and Rails 8.0 is past end of life.
+    # These jobs report findings without blocking deploys.
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+          working-directory: Backend
+
+      - name: Brakeman
+        run: bundle exec brakeman --no-pager
+
+      - name: RuboCop
+        run: bin/rubocop -f github
+
+  frontend-build:
+    name: Frontend web build (Expo)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Export web bundle
+        run: npx expo export --platform web
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://trove-api.onrender.com
+
+  docker:
+    name: Docker images and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start the stack
+        run: docker compose up --build --detach --wait --wait-timeout 180
+
+      - name: API health check
+        run: curl --fail --silent --show-error http://localhost:3000/up
+
+      - name: API responds with JSON
+        run: curl --fail --silent --show-error http://localhost:3000/books
+
+      - name: Web app is served
+        run: curl --fail --silent --show-error http://localhost:8080/ | grep -q "<div id=\"root\">"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes

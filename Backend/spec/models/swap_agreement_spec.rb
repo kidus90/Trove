@@ -69,6 +69,8 @@ RSpec.describe SwapAgreement, type: :model do
 
     it "is valid when status is closed with closed_time" do
       swap_agreement.status = :closed
+      swap_agreement.user1_acceptance = true
+      swap_agreement.user2_acceptance = true
       swap_agreement.closed_time = Time.current
       expect(swap_agreement).to be_valid
     end
@@ -103,7 +105,7 @@ RSpec.describe SwapAgreement, type: :model do
     end
 
     it "has correct enum values" do
-      expect(SwapAgreement.statuses).to eq({ "pending" => "pending", "active" => "active", "closed" => "closed" })
+      expect(SwapAgreement.statuses).to eq({ "pending" => "pending", "active" => "active", "closed" => "closed", "completed" => "completed" })
     end
 
     it "is invalid with unknown status" do
@@ -273,14 +275,18 @@ RSpec.describe SwapAgreement, type: :model do
       expect(swap_agreement).to be_valid
     end
 
-    it "is invalid when status is closed and closed_time is in future" do
+    it "is valid when status is closed and closed_time is in future" do
       swap_agreement.status = :closed
+      swap_agreement.user1_acceptance = true
+      swap_agreement.user2_acceptance = true
       swap_agreement.closed_time = 1.day.from_now
       expect(swap_agreement).to be_valid # assuming no validation on future dates
     end
 
-    it "is invalid when status is closed and closed_time is before created_time" do
+    it "is valid when status is closed and closed_time is before created_time" do
       swap_agreement.status = :closed
+      swap_agreement.user1_acceptance = true
+      swap_agreement.user2_acceptance = true
       swap_agreement.created_time = Time.current
       swap_agreement.closed_time = 1.day.ago
       expect(swap_agreement).to be_valid # assuming no validation on order

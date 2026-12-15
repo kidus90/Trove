@@ -1,0 +1,58 @@
+# Run the whole Trove stack locally:
+#   docker compose up --build
+# Web app:  http://localhost:8080
+# API:      http://localhost:3000  (health check: /up)
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: trove
+      POSTGRES_PASSWORD: trove
+      POSTGRES_DB: trove_production
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trove -d trove_production"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./Backend
+    environment:
+      DATABASE_URL: postgres://trove:trove@db:5432/trove_production
+      # Local-only secret. Render generates a real one.
+      SECRET_KEY_BASE: local-development-secret-change-me-0123456789abcdef0123456789abcdef
+      RAILS_ASSUME_SSL: "false"
+      RAILS_FORCE_SSL: "false"
+      RAILS_LOG_LEVEL: info
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        # The browser calls the API directly, so this is the host-side URL.
+        EXPO_PUBLIC_API_BASE_URL: http://localhost:3000
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  db_data:
