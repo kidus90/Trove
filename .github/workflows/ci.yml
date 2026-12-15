@@ -15,7 +15,8 @@ concurrency:
 jobs:
   backend-test:
     name: Backend tests (RSpec + Postgres)
-    runs-on: ubuntu-latest
+    # Pinned: setup-ruby has no prebuilt Ruby 3.4.3 for newer Ubuntu images yet.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: Backend
@@ -54,10 +55,7 @@ jobs:
 
   backend-lint:
     name: Backend lint and security scan (report only)
-    runs-on: ubuntu-latest
-    # Existing code has style offenses and Rails 8.0 is past end of life.
-    # These jobs report findings without blocking deploys.
-    continue-on-error: true
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: Backend
@@ -70,10 +68,15 @@ jobs:
           bundler-cache: true
           working-directory: Backend
 
+      # Existing code has style offenses and Rails 8.0 is past end of life.
+      # These steps report findings (see annotations) without failing the check,
+      # so they don't hold back deploys.
       - name: Brakeman
+        continue-on-error: true
         run: bundle exec brakeman --no-pager
 
       - name: RuboCop
+        continue-on-error: true
         run: bin/rubocop -f github
 
   frontend-build:
