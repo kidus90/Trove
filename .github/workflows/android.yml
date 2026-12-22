@@ -47,7 +47,7 @@ jobs:
       # The Ubuntu runner already ships the Android SDK (ANDROID_HOME) with
       # licenses accepted; Gradle downloads any missing platform it needs.
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - run: npm ci --no-audit --no-fund
 
